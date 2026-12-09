@@ -1432,7 +1432,6 @@ MonoBehaviour:
   team: 1
   formationType: 2
   count: 6
-  position: {x: 157, y: 100, z: 1180}
   spacing: 10
   altitudeSpacing: 5
   wayPoints:
@@ -1440,7 +1439,6 @@ MonoBehaviour:
   - {fileID: 1457636679}
   - {fileID: 1705215643}
   - {fileID: 705522790}
-  - {fileID: 789878204}
   isInAir: 1
   startAltitude: 100
   startSpeed: 80
@@ -1837,7 +1835,6 @@ MonoBehaviour:
   team: 0
   formationType: 2
   count: 3
-  position: {x: 157, y: 100, z: 1180}
   spacing: 10
   altitudeSpacing: 5
   wayPoints:
@@ -1859,7 +1856,7 @@ Transform:
   m_GameObject: {fileID: 759199348}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 157, y: 100, z: 1180.7067}
+  m_LocalPosition: {x: 150.9, y: 100, z: 1157.52}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2084,6 +2081,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 789878204}
+  - component: {fileID: 789878205}
   m_Layer: 0
   m_Name: WP (5)
   m_TagString: Untagged
@@ -2106,6 +2104,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 879192997}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &789878205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 789878203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e96d8016d800e6242a36bac6be2acb72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Triggers.FormationReachedWaypointTrigger
+  fireOnce: 1
+  onTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  formation: {fileID: 759199349}
 --- !u!1 &803621822
 GameObject:
   m_ObjectHideFlags: 0
@@ -3962,13 +3977,19 @@ MonoBehaviour:
   onTriggered:
     m_PersistentCalls:
       m_Calls:
-      - {m_Target: {fileID: 0}, m_TargetAssemblyTypeName: , m_MethodName: , m_Mode: 0, m_Arguments: {m_ObjectArgument: {fileID: 0},
-          m_ObjectArgumentAssemblyTypeName: , m_IntArgument: 0, m_FloatArgument: 0,
-          m_StringArgument: , m_BoolArgument: 0}, m_CallState: 2}
-    m_CallsDirty: 1
-  <HasFired>k__BackingField: 0
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   formation: {fileID: 759199349}
-  waypointIndex: 3
 --- !u!1 &1277943822
 GameObject:
   m_ObjectHideFlags: 0
@@ -4757,6 +4778,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1457636679}
+  - component: {fileID: 1457636680}
   m_Layer: 0
   m_Name: WP (2)
   m_TagString: Untagged
@@ -4779,6 +4801,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 879192997}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1457636680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1457636678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e96d8016d800e6242a36bac6be2acb72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Triggers.FormationReachedWaypointTrigger
+  fireOnce: 1
+  onTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  formation: {fileID: 759199349}
 --- !u!1 &1479992683
 GameObject:
   m_ObjectHideFlags: 0

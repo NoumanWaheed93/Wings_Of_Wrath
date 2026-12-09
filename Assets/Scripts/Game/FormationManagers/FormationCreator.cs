@@ -29,8 +29,6 @@ namespace Game
         [SerializeField]
         private int count;
         [SerializeField]
-        private Vector3 position;
-        [SerializeField]
         private float spacing;
         [SerializeField]
         private float altitudeSpacing;
@@ -117,7 +115,7 @@ namespace Game
             {
                 for (int i = 0; i < count; i++)
                 {
-                    AircraftFacade newAircraft = aircraftPool.Spawn(position + currentFormation.GetMemberPositionSpaced(i), Quaternion.identity, isInAir, startSpeed);
+                    AircraftFacade newAircraft = aircraftPool.Spawn(transform.position + currentFormation.GetMemberPositionSpaced(i), Quaternion.identity, isInAir, startSpeed);
                     newAircraft.transform.SetParent(transform);
                     yield return null;
                     currentFormation.AddMember(newAircraft.FormationMember.Self);
@@ -214,9 +212,57 @@ namespace Game
         private static readonly Color SelectedPathColor = new Color(1f, 0.85f, 0.2f, 1f);
         private const float SelectedPathWidth = 4f;
 
+        private static readonly Color BlueTeamIconColor = new Color(0.3f, 0.6f, 1f);
+        private static readonly Color RedTeamIconColor = new Color(1f, 0.3f, 0.25f);
+        // On-screen size, independent of the texture's resolution and of camera distance.
+        private const float IconPixelSize = 40f;
+        // HandleUtility.GetHandleSize is the world size of about 80 on-screen pixels.
+        private const float HandleSizePixels = 80f;
+
+        private static Texture2D icon;
+
+        // The icon is drawn tinted by OnDrawGizmos, so Unity's own untinted copy of the script icon is hidden in the Scene view.
+        [UnityEditor.InitializeOnLoadMethod]
+        private static void HideBuiltInSceneIcon()
+        {
+            UnityEditor.GizmoUtility.SetIconEnabled(typeof(FormationCreator), false);
+        }
+
         private void OnDrawGizmos()
         {
             DrawWaypointPath(PathColor, 1f);
+            DrawTeamIcon();
+        }
+
+        // Uses the icon assigned to this script, so every FormationCreator, new ones included, shows it.
+        private void DrawTeamIcon()
+        {
+            if (icon == null)
+                icon = UnityEditor.EditorGUIUtility.GetIconForObject(UnityEditor.MonoScript.FromMonoBehaviour(this));
+            if (icon == null)
+                return;
+
+            Vector3 center = transform.position;
+
+            // Invisible, but makes the icon clickable to select the formation.
+            Gizmos.color = Color.clear;
+            Gizmos.DrawSphere(center, UnityEditor.HandleUtility.GetHandleSize(center) * IconPixelSize * 0.5f / HandleSizePixels);
+
+            Camera camera = Camera.current;
+            if (Event.current == null || Event.current.type != EventType.Repaint || camera == null)
+                return;
+            if (camera.WorldToViewportPoint(center).z <= 0f)
+                return;
+
+            Vector2 guiPoint = UnityEditor.HandleUtility.WorldToGUIPoint(center);
+            Rect rect = new Rect(guiPoint.x - IconPixelSize * 0.5f, guiPoint.y - IconPixelSize * 0.5f, IconPixelSize, IconPixelSize);
+
+            UnityEditor.Handles.BeginGUI();
+            Color previousColor = GUI.color;
+            GUI.color = team == Team.Blue ? BlueTeamIconColor : RedTeamIconColor;
+            GUI.DrawTexture(rect, icon, ScaleMode.ScaleToFit);
+            GUI.color = previousColor;
+            UnityEditor.Handles.EndGUI();
         }
 
         private void OnDrawGizmosSelected()
