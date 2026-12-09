@@ -1,0 +1,104 @@
+/* Sizes are in panel units; the PanelSettings reference resolution is 480x270, same as the uGUI canvases. */
+
+.nav-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.nav-open-button {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+}
+
+.nav-panel {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 150px;
+    max-height: 200px;
+    padding: 4px;
+    background-color: rgba(20, 24, 30, 0.85);
+    border-radius: 4px;
+}
+
+.nav-panel--hidden {
+    display: none;
+}
+
+.nav-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 20px;
+}
+
+.nav-title {
+    -unity-font-style: bold;
+    font-size: 10px;
+    color: rgb(255, 255, 255);
+    padding: 0;
+}
+
+.nav-close-button {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+}
+
+.nav-home-toggle {
+    min-height: 18px;
+    margin: 2px 0;
+}
+
+.nav-home-toggle .unity-toggle__checkmark {
+    width: 12px;
+    height: 12px;
+}
+
+.nav-home-toggle > .unity-toggle__label {
+    min-width: 0;
+    flex-grow: 1;
+    font-size: 9px;
+    color: rgb(255, 255, 255);
+}
+
+.nav-current {
+    font-size: 8px;
+    color: rgb(180, 200, 220);
+    padding: 0;
+    margin: 0 0 2px 0;
+}
+
+.nav-waypoint-list {
+    flex-shrink: 1;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-waypoint {
+    height: 18px;
+    margin: 1px 2px;
+    padding: 0 4px;
+    font-size: 9px;
+    -unity-text-align: middle-left;
+}
+
+.nav-waypoint--current {
+    background-color: rgb(40, 110, 220);
+    color: rgb(255, 255, 255);
+}
+
+/* The whole list is disabled while navigating home. */
+.nav-waypoint-list:disabled {
+    opacity: 0.4;
+}

@@ -637,36 +637,14 @@ MonoBehaviour:
       m_rawData: 568105584918841518
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 568105584918841466
-    - m_rawData: 568105584918841468
-    - m_rawData: 568105584918841470
-    - m_rawData: 568105584918841472
-    - m_rawData: 568105584918841474
-    - m_rawData: 568105584918841476
-    - m_rawData: 568105584918841478
-    - m_rawData: 568105584918841480
-    - m_rawData: 568105584918841482
-    - m_rawData: 568105584918841484
-    - m_rawData: 568105584918841486
-    - m_rawData: 568105584918841488
-    - m_rawData: 568105584918841490
-    - m_rawData: 568105584918841492
-    - m_rawData: 568105584918841494
-    - m_rawData: 568105584918841496
-    - m_rawData: 568105584918841498
-    - m_rawData: 568105584918841500
-    - m_rawData: 568105584918841502
-    - m_rawData: 568105584918841504
-    - m_rawData: 568105584918841506
-    - m_rawData: 568105584918841508
-    - m_rawData: 568105584918841510
-    - m_rawData: 568105584918841512
-    - m_rawData: 568105584918841514
-    - m_rawData: 568105584918841516
-    - m_rawData: 568105584918841518
-    - m_rawData: 568105584918841520
-    - m_rawData: 568105584918841522
-    - m_rawData: 568105584918841524
+    - m_rawData: 568105584918841994
+    - m_rawData: 568105584918841996
+    - m_rawData: 568105584918841998
+    - m_rawData: 568105584918842000
+    - m_rawData: 568105584918842002
+    - m_rawData: 568105584918842004
+    - m_rawData: 568105584918842006
+    - m_rawData: 568105584918842008
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -700,36 +678,14 @@ MonoBehaviour:
       m_rawData: 0
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 568105584918841466
-    - m_rawData: 568105584918841468
-    - m_rawData: 568105584918841470
-    - m_rawData: 568105584918841472
-    - m_rawData: 568105584918841474
-    - m_rawData: 568105584918841476
-    - m_rawData: 568105584918841478
-    - m_rawData: 568105584918841480
-    - m_rawData: 568105584918841482
-    - m_rawData: 568105584918841484
-    - m_rawData: 568105584918841486
-    - m_rawData: 568105584918841488
-    - m_rawData: 568105584918841490
-    - m_rawData: 568105584918841492
-    - m_rawData: 568105584918841494
-    - m_rawData: 568105584918841496
-    - m_rawData: 568105584918841498
-    - m_rawData: 568105584918841500
-    - m_rawData: 568105584918841502
-    - m_rawData: 568105584918841504
-    - m_rawData: 568105584918841506
-    - m_rawData: 568105584918841508
-    - m_rawData: 568105584918841510
-    - m_rawData: 568105584918841512
-    - m_rawData: 568105584918841514
-    - m_rawData: 568105584918841516
-    - m_rawData: 568105584918841518
-    - m_rawData: 568105584918841520
-    - m_rawData: 568105584918841522
-    - m_rawData: 568105584918841524
+    - m_rawData: 568105584918841994
+    - m_rawData: 568105584918841996
+    - m_rawData: 568105584918841998
+    - m_rawData: 568105584918842000
+    - m_rawData: 568105584918842002
+    - m_rawData: 568105584918842004
+    - m_rawData: 568105584918842006
+    - m_rawData: 568105584918842008
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1459,7 +1415,7 @@ MonoBehaviour:
   m_WindowGUID: cc27987af1a868c49b0894db9c0f5429
   m_Gizmos: 1
   m_OverrideSceneCullingMask: 6917529027641081856
-  m_SceneIsLit: 0
+  m_SceneIsLit: 1
   m_SceneLighting: 1
   m_2DMode: 0
   m_isRotationLocked: 0
@@ -1467,7 +1423,7 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: -1016.9974, y: 78.68907, z: -821.93896}
+    m_Target: {x: -6.7821236, y: 0.36650276, z: -1.9442557}
     speed: 2
     m_Value: {x: -1016.9974, y: 78.68907, z: -821.93896}
   m_RenderMode: 0
@@ -1516,11 +1472,11 @@ MonoBehaviour:
     m_gridOpacity: 0.5
     m_NearestPlaneToHandleMode: 0
   m_Rotation:
-    m_Target: {x: 0.13607512, y: -0.23103482, z: 0.032651324, w: 0.962827}
+    m_Target: {x: -0.28107417, y: 0.628846, z: -0.26134303, w: -0.6762383}
     speed: 2
     m_Value: {x: -0.13607512, y: 0.23103483, z: -0.032651324, w: -0.962827}
   m_Size:
-    m_Target: 10
+    m_Target: 17.72196
     speed: 2
     m_Value: 10
   m_Ortho:

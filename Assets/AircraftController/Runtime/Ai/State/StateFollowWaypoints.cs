@@ -15,6 +15,8 @@ namespace AircraftController.AircraftAI
             set => currentIndex = value;
         }
 
+        public IReadOnlyList<Vector3> Waypoints => wayPoints;
+
         public StateFollowWaypoints(AircraftAIController aircraftController, Vector3[] wayPoints) : base(aircraftController)
         {
             this.wayPoints = wayPoints;

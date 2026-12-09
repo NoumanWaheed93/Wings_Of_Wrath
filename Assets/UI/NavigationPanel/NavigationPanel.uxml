@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="NavigationPanel.uss" />
+    <ui:VisualElement name="nav-root" class="nav-root" picking-mode="Ignore">
+        <ui:Button name="btn-open" text="NAV" class="nav-open-button" />
+        <ui:VisualElement name="panel" class="nav-panel">
+            <ui:VisualElement class="nav-header">
+                <ui:Label text="Navigation" class="nav-title" />
+                <ui:Button name="btn-close" text="X" class="nav-close-button" />
+            </ui:VisualElement>
+            <ui:Toggle name="toggle-home" label="Navigate Home" class="nav-home-toggle" />
+            <ui:Label name="label-current" text="Current: -" class="nav-current" />
+            <ui:ScrollView name="waypoint-list" class="nav-waypoint-list" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
