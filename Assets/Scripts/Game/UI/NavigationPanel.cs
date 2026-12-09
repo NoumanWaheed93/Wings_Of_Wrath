@@ -22,6 +22,8 @@ namespace Game
         // Same values StateLanding uses, so the player is guided along the AI's approach.
         private const float APPROACH_PREPARE_DISTANCE = 200f;
         private const float HOME_POINT_REACH_DISTANCE = 60f;
+        // InAir starts the final approach only within this distance of the initial approach.
+        private const float LANDING_START_DISTANCE = 20f;
 
         private enum HomeLeg { ApproachPreparation, InitialApproach, FinalApproach }
 
@@ -50,7 +52,6 @@ namespace Game
         private AircraftFacade aircraft;
         private StateFollowWaypoints followWaypoints;
         private HomeLeg homeLeg;
-        private AircraftState lastAircraftState;
         private IReadOnlyList<Vector3> shownWaypoints;
         private int shownIndex = -1;
 
@@ -95,7 +96,12 @@ namespace Game
             openButton.clicked -= OnClick_Open;
             closeButton.clicked -= OnClick_Close;
             homeToggle.UnregisterValueChangedCallback(OnNavigateHomeToggled);
-            waypointIndicator.gameObject.SetActive(false);
+
+            // On scene unload the indicator may already be destroyed.
+            if (waypointIndicator != null)
+            {
+                waypointIndicator.gameObject.SetActive(false);
+            }
         }
 
         private void Update()
@@ -114,30 +120,7 @@ namespace Game
                 }
             }
 
-            if (HasAbortedLanding())
-            {
-                homeLeg = HomeLeg.ApproachPreparation;
-            }
-
             UpdateWaypointIndicator();
-        }
-
-        /// <summary>
-        /// The aircraft aborts a landing by going from FinalApproach or TouchDown back to InAir.
-        /// </summary>
-        private bool HasAbortedLanding()
-        {
-            if (aircraft == null)
-            {
-                return false;
-            }
-
-            IAircraft current = aircraft.Aircraft;
-            AircraftState state = current.StateMachine.currentState;
-            bool wasLanding = lastAircraftState == current.StateFinalApproach || lastAircraftState == current.StateTouchDown;
-            lastAircraftState = state;
-
-            return wasLanding && state == current.StateInAir;
         }
 
         private void UpdateWaypointIndicator()
@@ -164,7 +147,7 @@ namespace Game
 
         /// <summary>
         /// Guides the player through the home runway's approach: a point before the initial approach,
-        /// then the initial approach, then the final approach. Moves to the next point once the current one is reached.
+        /// then the initial approach, then, once the landing has started, the final approach.
         /// </summary>
         private bool TryGetHomePoint(out Vector3 point)
         {
@@ -175,15 +158,63 @@ namespace Game
                 return false;
             }
 
+            UpdateHomeLeg(runway);
             point = GetHomePoint(runway, homeLeg);
-            bool reached = Vector3.Distance(aircraft.Transform.position, point) < HOME_POINT_REACH_DISTANCE;
-            if (reached && homeLeg != HomeLeg.FinalApproach)
+            return true;
+        }
+
+        /// <summary>
+        /// The final approach leg follows the aircraft's own landing state, so the guidance falls back to the
+        /// preparation point whenever the aircraft is flying without a landing in progress.
+        /// </summary>
+        private void UpdateHomeLeg(Runway runway)
+        {
+            IAircraft current = aircraft.Aircraft;
+            AircraftState state = current.StateMachine.currentState;
+
+            if (state == current.StateFinalApproach || state == current.StateTouchDown)
             {
-                homeLeg++;
-                point = GetHomePoint(runway, homeLeg);
+                homeLeg = HomeLeg.FinalApproach;
+                return;
             }
 
-            return true;
+            if (state != current.StateInAir)
+            {
+                return;
+            }
+
+            Vector3 position = aircraft.Transform.position;
+            switch (homeLeg)
+            {
+                case HomeLeg.ApproachPreparation:
+                    if (Vector3.Distance(position, GetHomePoint(runway, HomeLeg.ApproachPreparation)) < HOME_POINT_REACH_DISTANCE)
+                    {
+                        homeLeg = HomeLeg.InitialApproach;
+                    }
+                    break;
+
+                case HomeLeg.InitialApproach:
+                    if (HasPassedInitialApproach(runway, position))
+                    {
+                        homeLeg = HomeLeg.ApproachPreparation;
+                    }
+                    break;
+
+                case HomeLeg.FinalApproach:
+                    // Flying again after the final approach: the landing was aborted.
+                    homeLeg = HomeLeg.ApproachPreparation;
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// True once the aircraft is far enough past the initial approach that the landing can no longer start on this pass.
+        /// </summary>
+        private static bool HasPassedInitialApproach(Runway runway, Vector3 position)
+        {
+            Vector3 initialApproach = runway.InitialApproach.position;
+            Vector3 approachDirection = (runway.FinalApproach.position - initialApproach).normalized;
+            return Vector3.Dot(position - initialApproach, approachDirection) > LANDING_START_DISTANCE;
         }
 
         private static Vector3 GetHomePoint(Runway runway, HomeLeg leg)
@@ -207,7 +238,6 @@ namespace Game
             aircraft = aircraftTransform != null ? aircraftTransform.GetComponentInParent<AircraftFacade>() : null;
             followWaypoints = aircraft != null ? aircraft.AIController.stateFollowWaypoints : null;
             homeLeg = HomeLeg.ApproachPreparation;
-            lastAircraftState = null;
             RebuildList();
         }
 

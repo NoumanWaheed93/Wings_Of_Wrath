@@ -65,6 +65,20 @@ namespace AircraftController
 
         public Runway HomeRunway { get; set; }
 
+        /// <summary>
+        /// Frees the runway this aircraft holds, so other aircraft can use it.
+        /// </summary>
+        public void ReleaseRunway()
+        {
+            if (RunwayInUse == null)
+            {
+                return;
+            }
+
+            RunwayInUse.IsInUse = false;
+            RunwayInUse = null;
+        }
+
         public Aircraft(IAircraftMovementData movementData, Transform transform, Rigidbody rigidbody)
         {
             this.transform = transform;

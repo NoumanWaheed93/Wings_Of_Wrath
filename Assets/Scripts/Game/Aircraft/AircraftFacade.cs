@@ -95,6 +95,7 @@ namespace Game
             Debug.LogFormat(LOG_FORMAT, "OnDie()");
             commandManager.RemoveCommandable(this);
             commandTargetManager.RemoveTarget(this);
+            aircraft.ReleaseRunway();
             if (formationMember.Formation != null)
             {
                 bool wasLeader = formationMember.PositionIndex == 0;

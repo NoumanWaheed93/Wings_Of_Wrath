@@ -28,5 +28,26 @@ namespace AircraftController
             landingAircraft.PrepareToLand(runway);
         }
 
+        /// <summary>
+        /// The landing starts closer to the initial approach than this trigger reaches.
+        /// An aircraft that leaves the trigger still flying, without having started its landing, missed it,
+        /// so the runway is released instead of staying in use forever.
+        /// </summary>
+        private void OnTriggerExit(Collider other)
+        {
+            AircraftMonoBehaviour leavingAircraft = other.GetComponentInParent<AircraftMonoBehaviour>();
+            if (leavingAircraft == null)
+                return;
+
+            IAircraft aircraft = leavingAircraft.Aircraft;
+            if (aircraft.RunwayInUse != runway)
+                return;
+            if (aircraft.StateMachine.currentState != aircraft.StateInAir)
+                return;
+
+            Debug.Log("Initial Approach missed");
+            aircraft.ReleaseRunway();
+        }
+
     }
 }
