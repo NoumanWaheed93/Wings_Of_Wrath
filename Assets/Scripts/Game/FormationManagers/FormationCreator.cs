@@ -200,10 +200,12 @@ namespace Game
             labelStyle.normal.textColor = color;
             labelStyle.alignment = TextAnchor.MiddleCenter;
             // Numbered by slot in the Way Points list, so empty slots keep the numbers matching the Inspector.
+            // The "#" is needed: drawn from a gizmo, single-character labels ("2", "3") all render as
+            // the first one drawn (seen in Unity 6000.5). Two or more characters render correctly.
             for (int i = 0; i < wayPoints.Length; i++)
             {
                 if (wayPoints[i] != null)
-                    UnityEditor.Handles.Label(wayPoints[i].position, i.ToString(), labelStyle);
+                    UnityEditor.Handles.Label(wayPoints[i].position, "#" + i, labelStyle);
             }
         }
 #endif
