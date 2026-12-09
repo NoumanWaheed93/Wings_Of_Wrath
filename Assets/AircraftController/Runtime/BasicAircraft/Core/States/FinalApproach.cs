@@ -60,7 +60,8 @@ namespace AircraftController
         
         private void LowerAltitude()
         {
-            aircraftController.CalculateAndSetPitch(aircraftController.RunwayInUse.FinalApproach.position);
+            aircraftController.PitchAlongGlidePath(aircraftController.RunwayInUse.InitialApproach.position,
+                aircraftController.RunwayInUse.FinalApproach.position, GlobalAircraftControllerSettings.glidePathLookAheadDistance);
         }
     }
 }

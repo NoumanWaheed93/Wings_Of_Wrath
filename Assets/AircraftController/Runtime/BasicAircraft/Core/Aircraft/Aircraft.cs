@@ -118,6 +118,21 @@ namespace AircraftController
             CalculateAndSetPitch(targetPosition);
         }
 
+        /// <summary>
+        /// Pitches to follow the glide path from <paramref name="pathStart"/> to <paramref name="pathEnd"/>.
+        /// The target altitude is taken from the path, <paramref name="lookAheadDistance"/> past the aircraft's progress along it,
+        /// and is approached straight ahead of the aircraft. Pitching at the path's end point directly would make the aircraft
+        /// dive when it is turned away from the path, because that point is then beside and below it.
+        /// </summary>
+        public void PitchAlongGlidePath(Vector3 pathStart, Vector3 pathEnd, float lookAheadDistance)
+        {
+            Vector3 path = pathEnd - pathStart;
+            float pathLength = path.magnitude;
+            float progress = Vector3.Dot(transform.position - pathStart, path / pathLength) + lookAheadDistance;
+            float targetAltitude = Mathf.Lerp(pathStart.y, pathEnd.y, progress / pathLength);
+            CalculateAndSetPitch(targetAltitude, lookAheadDistance);
+        }
+
         public void CalculateAndSetPitch(Vector3 targetPosition)
         {
             Vector3 relative = transform.InverseTransformPoint(targetPosition);

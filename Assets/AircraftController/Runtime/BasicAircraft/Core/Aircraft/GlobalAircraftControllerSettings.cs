@@ -10,6 +10,7 @@ namespace AircraftController
         public const float flightAltitude = 100f;
         public const float finalApproachSpeed = 50f;
         public const float touchDownSpeed = 30f;
+        public const float glidePathLookAheadDistance = 100f; //How far ahead on the glide path the aircraft aims during final approach and touch down
         // if the player reaches initial approach with higher angle error than this, Landing procedure will not start.
         //Angle Error means the Angle between the correct initial approach direction and aircraft direction.
         public const float maxAngleErrorOnInitialApproach = 45f; 
