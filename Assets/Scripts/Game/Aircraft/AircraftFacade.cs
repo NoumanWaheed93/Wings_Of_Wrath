@@ -35,6 +35,8 @@ namespace Game
 
         public string Name => name;
 
+        public event System.Action<AircraftFacade> Died;
+
         [SerializeField]
         private AircraftMonoBehaviour monoBehaviour;
 
@@ -109,6 +111,7 @@ namespace Game
                     newLeader.aiController.stateFollowWaypoints.CurrentWaypointIndex = currentWaypointIndex;
                 }
             }
+            Died?.Invoke(this);
             gameObject.SetActive(false);
             pool.Despawn(this);
         }

@@ -17,6 +17,9 @@ namespace AircraftController.AircraftAI
 
         public IReadOnlyList<Vector3> Waypoints => wayPoints;
 
+        /// <summary>Raised with the index of the waypoint the aircraft just reached.</summary>
+        public event System.Action<int> WaypointReached;
+
         public StateFollowWaypoints(AircraftAIController aircraftController, Vector3[] wayPoints) : base(aircraftController)
         {
             this.wayPoints = wayPoints;
@@ -45,6 +48,7 @@ namespace AircraftController.AircraftAI
 
                 if (Vector3.Distance(aircraftController.transform.position, wayPoints[currentIndex]) <= GlobalAircraftControllerSettings.wayPointReachedDistance)
                 {
+                    WaypointReached?.Invoke(currentIndex);
                     currentIndex++;
                     if (currentIndex >= wayPoints.Length)
                     {

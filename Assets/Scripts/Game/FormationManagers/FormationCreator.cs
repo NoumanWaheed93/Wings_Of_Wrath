@@ -48,6 +48,17 @@ namespace Game
 
 
 
+        public event System.Action<int> WaypointReached;
+        public event System.Action Destroyed;
+
+        public bool IsDestroyed { get; private set; }
+        public int WaypointCount => wayPoints == null ? 0 : wayPoints.Length;
+        public Transform GetWaypoint(int index) => wayPoints[index];
+        public bool UsesWaypoint(Transform waypoint) => wayPoints != null && System.Array.IndexOf(wayPoints, waypoint) >= 0;
+
+        private bool isSpawning;
+        private int aliveAircraftCount;
+
         private Formation<AircraftFormationMember> currentFormation;
         private AircraftFacade.Pool aircraftPool;
         private ControllableAircraftManager controllableAircraftManager;
@@ -80,6 +91,7 @@ namespace Game
 
         private IEnumerator Start()
         {
+            isSpawning = true;
             switch (formationType)
             {
                 case Formation.Trail:
@@ -117,6 +129,7 @@ namespace Game
                     RegisterAircraftForCommandSystem(newAircraft);
                     formationCommandSystem.Register(newAircraft.AIController);
                     newAircraft.AIController.SetWaypoints(GetWaypointPositions());
+                    TrackAircraft(newAircraft);
                 }
             }
             else
@@ -144,11 +157,46 @@ namespace Game
                     RegisterAircraftForCommandSystem(newAircraft);
                     formationCommandSystem.Register(newAircraft.AIController);
                     newAircraft.AIController.SetWaypoints(GetWaypointPositions());
+                    TrackAircraft(newAircraft);
                 }
             }
 
             controllableAircraftManager.AddControllableFormation(currentFormation);
+            isSpawning = false;
+            TryRaiseDestroyed();
             yield return null;
+        }
+
+        private void TrackAircraft(AircraftFacade aircraft)
+        {
+            aliveAircraftCount++;
+            aircraft.Died += OnAircraftDied;
+            aircraft.AIController.stateFollowWaypoints.WaypointReached += OnAircraftReachedWaypoint;
+        }
+
+        // Only aircraft following waypoints (the leader, or one that broke away) update that state,
+        // so wingmen holding formation do not raise this.
+        private void OnAircraftReachedWaypoint(int waypointIndex)
+        {
+            WaypointReached?.Invoke(waypointIndex);
+        }
+
+        private void OnAircraftDied(AircraftFacade aircraft)
+        {
+            // The aircraft goes back to a shared pool, so drop the subscriptions before another formation reuses it.
+            aircraft.Died -= OnAircraftDied;
+            aircraft.AIController.stateFollowWaypoints.WaypointReached -= OnAircraftReachedWaypoint;
+            aliveAircraftCount--;
+            TryRaiseDestroyed();
+        }
+
+        private void TryRaiseDestroyed()
+        {
+            if (isSpawning || aliveAircraftCount > 0 || IsDestroyed)
+                return;
+
+            IsDestroyed = true;
+            Destroyed?.Invoke();
         }
 
         private Vector3[] GetWaypointPositions()
@@ -198,14 +246,19 @@ namespace Game
 
             GUIStyle labelStyle = new GUIStyle(UnityEditor.EditorStyles.boldLabel);
             labelStyle.normal.textColor = color;
-            labelStyle.alignment = TextAnchor.MiddleCenter;
+            labelStyle.alignment = TextAnchor.LowerCenter;
             // Numbered by slot in the Way Points list, so empty slots keep the numbers matching the Inspector.
             // The "#" is needed: drawn from a gizmo, single-character labels ("2", "3") all render as
             // the first one drawn (seen in Unity 6000.5). Two or more characters render correctly.
             for (int i = 0; i < wayPoints.Length; i++)
             {
-                if (wayPoints[i] != null)
-                    UnityEditor.Handles.Label(wayPoints[i].position, "#" + i, labelStyle);
+                if (wayPoints[i] == null)
+                    continue;
+
+                // Lifted by a constant on-screen distance, so the label clears the clickable waypoint dot.
+                Vector3 position = wayPoints[i].position;
+                Vector3 labelPosition = position + Vector3.up * UnityEditor.HandleUtility.GetHandleSize(position) * 0.12f;
+                UnityEditor.Handles.Label(labelPosition, "#" + i, labelStyle);
             }
         }
 #endif
