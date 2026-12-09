@@ -160,5 +160,52 @@ namespace Game
             }
             return wps;
         }
+
+#if UNITY_EDITOR
+        private static readonly Color PathColor = new Color(1f, 0.85f, 0.2f, 0.35f);
+        private static readonly Color SelectedPathColor = new Color(1f, 0.85f, 0.2f, 1f);
+        private const float SelectedPathWidth = 4f;
+
+        private void OnDrawGizmos()
+        {
+            DrawWaypointPath(PathColor, 1f);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            DrawWaypointPath(SelectedPathColor, SelectedPathWidth);
+        }
+
+        // Draws the looped route the formation flies: the AI wraps from the last waypoint back to the first.
+        private void DrawWaypointPath(Color color, float width)
+        {
+            if (wayPoints == null)
+                return;
+
+            List<Vector3> points = new List<Vector3>(wayPoints.Length + 1);
+            foreach (Transform waypoint in wayPoints)
+            {
+                if (waypoint != null)
+                    points.Add(waypoint.position);
+            }
+            if (points.Count == 0)
+                return;
+            if (points.Count > 2)
+                points.Add(points[0]);
+
+            UnityEditor.Handles.color = color;
+            UnityEditor.Handles.DrawAAPolyLine(width, points.ToArray());
+
+            GUIStyle labelStyle = new GUIStyle(UnityEditor.EditorStyles.boldLabel);
+            labelStyle.normal.textColor = color;
+            labelStyle.alignment = TextAnchor.MiddleCenter;
+            // Numbered by slot in the Way Points list, so empty slots keep the numbers matching the Inspector.
+            for (int i = 0; i < wayPoints.Length; i++)
+            {
+                if (wayPoints[i] != null)
+                    UnityEditor.Handles.Label(wayPoints[i].position, i.ToString(), labelStyle);
+            }
+        }
+#endif
     }
 }
