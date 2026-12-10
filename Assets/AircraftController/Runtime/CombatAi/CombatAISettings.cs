@@ -38,6 +38,10 @@ namespace AircraftController.CombatAI
         [Tooltip("The weapon envelope is left only past range/angle times this, so it does not flicker.")]
         public float envelopeExitMargin = 1.15f;
 
+        [Header("Player speed assist")]
+        [Tooltip("While the player flies, speed is controlled for the pursuit when the selected target is within this angle off the nose, in degrees.")]
+        public float playerAssistMaxAngleOff = 60f;
+
         [Header("Altitude")]
         [Tooltip("Largest altitude change from the normal flight altitude used to follow a target.")]
         public float maxAltitudeOffset = 50f;

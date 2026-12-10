@@ -16,7 +16,28 @@ namespace AircraftController
             } 
         }
 
+        private const float DefaultDesiredSpeed = 80f;
+
         private bool isAfterBurnerOn;
+
+        private float desiredSpeed = DefaultDesiredSpeed;
+
+        private IPlayerSpeedAssist speedAssist;
+        /// <summary>
+        /// Optional speed control for the aircraft being flown, e.g. its combat AI during a pursuit.
+        /// Set it together with <see cref="Aircraft"/>.
+        /// </summary>
+        public IPlayerSpeedAssist SpeedAssist
+        {
+            get => speedAssist;
+            set
+            {
+                EndAssist();
+                speedAssist = value;
+            }
+        }
+
+        private bool isAssisted;
 
         private float turnInput;
 
@@ -34,7 +55,7 @@ namespace AircraftController
 
         public float GetDesiredSpeed()
         {
-            return 80;
+            return desiredSpeed;
         }
 
         public float GetTurn()
@@ -53,7 +74,28 @@ namespace AircraftController
             isAfterBurnerOn = inputController.IsAfterBurnerOn;
             aircraft.TurnInput = turnInput;
             aircraft.AfterBurnerInput = isAfterBurnerOn;
-            aircraft.DesiredSpeed = 80;
+            aircraft.DesiredSpeed = desiredSpeed = GetSpeed();
+        }
+
+        private float GetSpeed()
+        {
+            if (speedAssist != null && speedAssist.TryGetDesiredSpeed(out float assistedSpeed))
+            {
+                isAssisted = true;
+                return assistedSpeed;
+            }
+
+            EndAssist();
+            return DefaultDesiredSpeed;
+        }
+
+        private void EndAssist()
+        {
+            if (isAssisted)
+            {
+                isAssisted = false;
+                speedAssist?.OnAssistEnded();
+            }
         }
     }
 }

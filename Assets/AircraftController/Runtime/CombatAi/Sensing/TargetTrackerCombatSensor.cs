@@ -16,5 +16,7 @@ namespace AircraftController.CombatAI
         }
 
         public IReadOnlyList<ITargetable> Contacts => tracker.TargetsList;
+
+        public ITargetable SelectedTarget => tracker.SelectedTarget;
     }
 }

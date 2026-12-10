@@ -9,5 +9,10 @@ namespace AircraftController.CombatAI
     public interface ICombatSensor
     {
         IReadOnlyList<ITargetable> Contacts { get; }
+
+        /// <summary>
+        /// The target the player picked, or null. Followed instead of picking one while the player flies.
+        /// </summary>
+        ITargetable SelectedTarget { get; }
     }
 }

@@ -74,6 +74,7 @@ namespace Game
             {
                 if (controllableAircrafts[i].aircraft == aircraftPlayerController.Aircraft)
                 {
+                    aircraftPlayerController.SpeedAssist = null;
                     aircraftPlayerController.Aircraft = null;
                     controllableAircrafts[i].controller.IsActive = true;
                     break;
@@ -88,6 +89,7 @@ namespace Game
                 {
                     controllableAircrafts[i].controller.IsActive = false;
                     aircraftPlayerController.Aircraft = controllableAircrafts[i].aircraft;
+                    aircraftPlayerController.SpeedAssist = controllableAircrafts[i].controller as IPlayerSpeedAssist;
                     foreach(ITargetTransformReceiver targetReceiver in this.targetReceivers)
                     {
                         targetReceiver.Target = controllableAircrafts[i].aircraft.Transform;

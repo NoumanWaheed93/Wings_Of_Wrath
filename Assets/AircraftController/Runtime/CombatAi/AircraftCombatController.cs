@@ -14,7 +14,7 @@ namespace AircraftController.CombatAI
     /// where it left off. While combat is engaged the fallback is deactivated, the same way the player takes over.
     /// Set <see cref="IsActive"/> on this controller only; it is passed on to the fallback.
     /// </summary>
-    public class AircraftCombatController : IAircraftController
+    public class AircraftCombatController : IAircraftController, IPlayerSpeedAssist
     {
         public IAircraft Aircraft { get; }
         public Transform Transform => Aircraft.Transform;
@@ -23,6 +23,7 @@ namespace AircraftController.CombatAI
         public IReadOnlyList<ICombatWeapon> Weapons { get; }
 
         private readonly IAircraftController fallbackController;
+        private readonly ICombatSensor sensor;
 
         private readonly CombatStateMachine stateMachine = new CombatStateMachine();
         public CombatStateMachine StateMachine => stateMachine;
@@ -45,6 +46,10 @@ namespace AircraftController.CombatAI
         private bool afterBurner;
 
         private bool isActive = true;
+
+        // Speed for the player while they chase their selected target. See TryGetDesiredSpeed.
+        private bool isAssistingPlayer;
+        private float playerAssistSpeed;
 
         /// <summary>
         /// False while the player flies this aircraft. The AI keeps thinking but gives no input and does not fire.
@@ -73,6 +78,7 @@ namespace AircraftController.CombatAI
         {
             Aircraft = aircraft;
             this.fallbackController = fallbackController;
+            this.sensor = sensor;
             Weapons = weapons;
             Settings = settings;
             Awareness = new CombatAwareness(sensor, team, aircraft.Transform, settings);
@@ -125,8 +131,15 @@ namespace AircraftController.CombatAI
 
         public void Update(float simulationDeltaTime)
         {
-            Awareness.Update(simulationDeltaTime);
+            if (isActive == false)
+            {
+                // The player flies and picks the target; follow their choice so the AI picks up that fight when it takes over.
+                Awareness.SetTarget(sensor.SelectedTarget);
+            }
+
+            Awareness.Update(simulationDeltaTime, mayAcquireTarget: isActive);
             stateMachine.Update(simulationDeltaTime);
+            UpdatePlayerSpeedAssist();
 
             // The fallback writes its own inputs when it is active, so it is updated before ours are applied.
             fallbackController.Update(simulationDeltaTime);
@@ -171,12 +184,18 @@ namespace AircraftController.CombatAI
         {
             if (isActive == false)
             {
-                // The airbrake is applied straight to the aircraft, so leave it to the player while they fly.
+                // While the player flies, the airbrake is only touched through the player speed assist.
                 SetDesiredSpeed(target.Speed);
                 return;
             }
 
-            SetDesiredSpeed(FollowSpeedUtility.GetSpeedToFollow(Aircraft, GetSixPoint(target), target.Position, target.Velocity));
+            SetDesiredSpeed(GetSpeedToHoldSix(target));
+        }
+
+        private float GetSpeedToHoldSix(TrackedTarget target)
+        {
+            float speed = FollowSpeedUtility.GetSpeedToFollow(Aircraft, GetSixPoint(target), target.Position, target.Velocity);
+            return Mathf.Clamp(speed, LowSpeed, MaxSpeed);
         }
 
         public void ReleaseBrake()
@@ -230,6 +249,53 @@ namespace AircraftController.CombatAI
                     Weapons[i].Fire(target.Targetable);
                 }
             }
+        }
+
+        #endregion
+
+        #region Player speed assist
+
+        /// <summary>
+        /// While the player flies and chases their selected target, gives the pursuit speed:
+        /// full speed when far, then controlled speed (and airbrake) to settle on the target's six.
+        /// </summary>
+        public bool TryGetDesiredSpeed(out float speed)
+        {
+            speed = playerAssistSpeed;
+            return isAssistingPlayer;
+        }
+
+        public void OnAssistEnded()
+        {
+            isAssistingPlayer = false;
+            Aircraft.MovementHandler.SetBrake(0f);
+        }
+
+        private void UpdatePlayerSpeedAssist()
+        {
+            TrackedTarget target = Awareness.Target;
+            bool isChasing = isActive == false
+                && target != null
+                && CombatManeuvers.AngleOff(Transform, target.Position) <= Settings.playerAssistMaxAngleOff;
+
+            if (isChasing == false)
+            {
+                // The player controller calls OnAssistEnded when it notices, which releases the airbrake.
+                isAssistingPlayer = false;
+                return;
+            }
+
+            bool isFar = Vector3.Distance(Transform.position, target.Position) > Settings.closeDistance;
+            if (isFar)
+            {
+                Aircraft.MovementHandler.SetBrake(0f);
+                playerAssistSpeed = MaxSpeed;
+            }
+            else
+            {
+                playerAssistSpeed = GetSpeedToHoldSix(target);
+            }
+            isAssistingPlayer = true;
         }
 
         #endregion

@@ -47,14 +47,15 @@ namespace AircraftController.CombatAI
             Target = null;
         }
 
-        public void Update(float simulationDeltaTime)
+        /// <param name="mayAcquireTarget">False while the player flies and chooses the target.</param>
+        public void Update(float simulationDeltaTime, bool mayAcquireTarget = true)
         {
             if (Target != null && Target.IsValid == false)
             {
                 Target = null;
             }
 
-            if (Target == null && settings.autoAcquireTargets)
+            if (Target == null && mayAcquireTarget && settings.autoAcquireTargets)
             {
                 SetTarget(SelectBestTarget());
             }
