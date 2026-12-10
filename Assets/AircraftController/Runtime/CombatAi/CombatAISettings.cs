@@ -1,0 +1,45 @@
+using System;
+using UnityEngine;
+
+namespace AircraftController.CombatAI
+{
+    /// <summary>
+    /// Tunables for the combat AI. Serializable so an installer can expose it in the inspector.
+    /// </summary>
+    [Serializable]
+    public class CombatAISettings
+    {
+        [Header("Target acquisition")]
+        [Tooltip("Pick a hostile from the sensor by itself when no target was given.")]
+        public bool autoAcquireTargets = true;
+        public float acquireRange = 1500f;
+
+        [Header("Threat detection")]
+        [Tooltip("A hostile closer than this, behind us and pointing at us, is a threat.")]
+        public float threatRange = 600f;
+        [Tooltip("Half-angle of the cone behind our tail, in degrees.")]
+        public float threatTailCone = 60f;
+        [Tooltip("Half-angle the hostile's nose must be within to be aiming at us, in degrees.")]
+        public float threatAimCone = 30f;
+        [Tooltip("The evade state lasts at least this long, so it does not flicker.")]
+        public float minEvadeTime = 2f;
+
+        [Header("Pursuit")]
+        [Tooltip("Within this distance the aircraft matches the target's speed instead of running at max speed.")]
+        public float closeDistance = 300f;
+        [Tooltip("Extra speed over the target's when closing in.")]
+        public float closureSpeed = 5f;
+        [Tooltip("Upper limit for how far ahead the lead pursuit predicts, in seconds.")]
+        public float maxLeadTime = 3f;
+
+        [Header("Attack")]
+        [Tooltip("How far ahead of the target to aim while attacking, in seconds. 0 aims straight at it.")]
+        public float attackLeadTime = 0f;
+        [Tooltip("The weapon envelope is left only past range/angle times this, so it does not flicker.")]
+        public float envelopeExitMargin = 1.15f;
+
+        [Header("Altitude")]
+        [Tooltip("Largest altitude change from the normal flight altitude used to follow a target.")]
+        public float maxAltitudeOffset = 50f;
+    }
+}
