@@ -95,32 +95,12 @@ namespace Game
         private IEnumerator SpawnFormation()
         {
             isSpawning = true;
-            switch (formationType)
-            {
-                case Formation.Trail:
-                    currentFormation = new Trail<AircraftFormationMember>();
-                    break;
-                case Formation.Echelon:
-                    currentFormation = new Echelon<AircraftFormationMember>();
-                    break;
-                case Formation.ArrowHead:
-                    currentFormation = new ArrowHead<AircraftFormationMember>();
-                    break;
-                case Formation.BattleSpread:
-                    currentFormation = new BattleSpread<AircraftFormationMember>();
-                    break;
-                default:
-                    throw new System.ArgumentException("Invalid formation type");
-                    break;
-            }
-
-            currentFormation.spacing = this.spacing;
-            currentFormation.altitudeSpacing = this.altitudeSpacing;
+            currentFormation = CreateFormation();
             if (isInAir)
             {
                 for (int i = 0; i < count; i++)
                 {
-                    AircraftFacade newAircraft = aircraftPool.Spawn(transform.position + transform.rotation * currentFormation.GetMemberPositionSpaced(i), transform.rotation, isInAir, startSpeed);
+                    AircraftFacade newAircraft = aircraftPool.Spawn(GetInAirSpawnPosition(currentFormation, i), transform.rotation, isInAir, startSpeed);
                     newAircraft.transform.SetParent(transform);
                     yield return null;
                     currentFormation.AddMember(newAircraft.FormationMember.Self);
@@ -168,6 +148,38 @@ namespace Game
             isSpawning = false;
             TryRaiseDestroyed();
             yield return null;
+        }
+
+        private Formation<AircraftFormationMember> CreateFormation()
+        {
+            Formation<AircraftFormationMember> formation;
+            switch (formationType)
+            {
+                case Formation.Trail:
+                    formation = new Trail<AircraftFormationMember>();
+                    break;
+                case Formation.Echelon:
+                    formation = new Echelon<AircraftFormationMember>();
+                    break;
+                case Formation.ArrowHead:
+                    formation = new ArrowHead<AircraftFormationMember>();
+                    break;
+                case Formation.BattleSpread:
+                    formation = new BattleSpread<AircraftFormationMember>();
+                    break;
+                default:
+                    throw new System.ArgumentException("Invalid formation type");
+            }
+
+            formation.spacing = spacing;
+            formation.altitudeSpacing = altitudeSpacing;
+            return formation;
+        }
+
+        // Formation offsets are in the leader's local space, so they turn with the creator.
+        private Vector3 GetInAirSpawnPosition(Formation<AircraftFormationMember> formation, int memberIndex)
+        {
+            return transform.position + transform.rotation * formation.GetMemberPositionSpaced(memberIndex);
         }
 
         private void TrackAircraft(AircraftFacade aircraft)
@@ -224,6 +236,9 @@ namespace Game
         // HandleUtility.GetHandleSize is the world size of about 80 on-screen pixels.
         private const float HandleSizePixels = 80f;
 
+        // Distance from a member marker's centre to its tip, on screen.
+        private const float MemberMarkerPixelSize = 14f;
+
         private static Texture2D icon;
 
         // The icon is drawn tinted by OnDrawGizmos, so Unity's own untinted copy of the script icon is hidden in the Scene view.
@@ -236,12 +251,42 @@ namespace Game
         private void OnDrawGizmos()
         {
             DrawWaypointPath(PathColor, 1f);
+            DrawSpawnPreview();
             DrawTeamIcon();
+        }
+
+        // Runway spawns take off one at a time and form up later, so only in-air spawns have positions to preview.
+        private void DrawSpawnPreview()
+        {
+            Camera camera = Camera.current;
+            if (!isInAir || camera == null)
+                return;
+
+            // Triangles lie flat to the camera and point along the formation's heading as seen on screen.
+            Vector3 viewDirection = camera.transform.forward;
+            Vector3 heading = Vector3.ProjectOnPlane(transform.forward, viewDirection);
+            if (heading.sqrMagnitude < 0.0001f)
+                heading = camera.transform.up;
+            heading.Normalize();
+            Vector3 side = Vector3.Cross(viewDirection, heading);
+
+            Formation<AircraftFormationMember> formation = CreateFormation();
+            UnityEditor.Handles.color = team == Team.Blue ? BlueTeamIconColor : RedTeamIconColor;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 position = GetInAirSpawnPosition(formation, i);
+                float size = UnityEditor.HandleUtility.GetHandleSize(position) * MemberMarkerPixelSize / HandleSizePixels;
+                Vector3 tip = position + heading * size;
+                Vector3 back = position - heading * size * 0.6f;
+                UnityEditor.Handles.DrawAAConvexPolygon(tip, back + side * size * 0.7f, back - side * size * 0.7f);
+            }
         }
 
         // Uses the icon assigned to this script, so every FormationCreator, new ones included, shows it.
         private void DrawTeamIcon()
         {
+            if(isInAir == true)
+                return;
             if (icon == null)
                 icon = UnityEditor.EditorGUIUtility.GetIconForObject(UnityEditor.MonoScript.FromMonoBehaviour(this));
             if (icon == null)
