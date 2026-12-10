@@ -44,6 +44,9 @@ namespace Game
         [SerializeField]
         private Runway runway;
 
+        [Space]
+        [SerializeField]
+        private bool spawnOnStart = true;
 
 
         public event System.Action<int> WaypointReached;
@@ -56,6 +59,8 @@ namespace Game
 
         private bool isSpawning;
         private int aliveAircraftCount;
+        private bool hasSpawnedOnce = false; // One formation can only spawn once, so this prevents multiple spawns if the creator is re-enabled.
+
 
         private Formation<AircraftFormationMember> currentFormation;
         private AircraftFacade.Pool aircraftPool;
@@ -89,12 +94,27 @@ namespace Game
 
         private void Start()
         {
-            StartCoroutine(SpawnFormation());
+            if (spawnOnStart)
+            {
+                SpawnFormation();
+            }
         }
 
-        private IEnumerator SpawnFormation()
+        public void SpawnFormation()
         {
+            StartCoroutine(CrtnSpawnFormation());
+        }
+
+        private IEnumerator CrtnSpawnFormation()
+        {
+            if(hasSpawnedOnce)
+            {
+                Debug.LogWarning("FormationCreator: Formation has already been spawned once. Cannot spawn again.");
+                yield break;
+            }
+
             isSpawning = true;
+            hasSpawnedOnce = true;
             currentFormation = CreateFormation();
             if (isInAir)
             {
