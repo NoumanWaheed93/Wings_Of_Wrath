@@ -87,7 +87,12 @@ namespace Game
             }
         }
 
-        private IEnumerator Start()
+        private void Start()
+        {
+            StartCoroutine(SpawnFormation());
+        }
+
+        private IEnumerator SpawnFormation()
         {
             isSpawning = true;
             switch (formationType)
@@ -115,7 +120,7 @@ namespace Game
             {
                 for (int i = 0; i < count; i++)
                 {
-                    AircraftFacade newAircraft = aircraftPool.Spawn(transform.position + currentFormation.GetMemberPositionSpaced(i), Quaternion.identity, isInAir, startSpeed);
+                    AircraftFacade newAircraft = aircraftPool.Spawn(transform.position + transform.rotation * currentFormation.GetMemberPositionSpaced(i), transform.rotation, isInAir, startSpeed);
                     newAircraft.transform.SetParent(transform);
                     yield return null;
                     currentFormation.AddMember(newAircraft.FormationMember.Self);
