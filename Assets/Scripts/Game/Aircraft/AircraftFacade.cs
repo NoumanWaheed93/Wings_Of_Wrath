@@ -8,6 +8,7 @@ using Zenject;
 using AircraftController;
 using HealthSystem;
 using AircraftController.AircraftAI;
+using AircraftController.CombatAI;
 using FormationSystem;
 using CommandSystem;
 
@@ -33,6 +34,13 @@ namespace Game
         private AircraftAIController aiController;
         public AircraftAIController AIController { get => aiController; }
 
+        private AircraftCombatController combatController;
+        /// <summary>
+        /// Flies the aircraft. It runs <see cref="AIController"/> itself and hands it control when out of combat,
+        /// so this is the controller to update and to give or take player control through.
+        /// </summary>
+        public AircraftCombatController CombatController { get => combatController; }
+
         public string Name => name;
 
         public event System.Action<AircraftFacade> Died;
@@ -48,12 +56,13 @@ namespace Game
         private CommandTargetManager commandTargetManager;
 
         [Inject]
-        public void Init(IAircraft aircraft, AircraftAIController aiController, AircraftFormationMember formationMember, Team team, Health health,
+        public void Init(IAircraft aircraft, AircraftAIController aiController, AircraftCombatController combatController, AircraftFormationMember formationMember, Team team, Health health,
             CommandManager commandManager, CommandTargetManager commandTargetManager)
         {
             this.team = team;
             this.aircraft = aircraft;
             this.aiController = aiController;
+            this.combatController = combatController;
             this.health = health;
             this.commandManager = commandManager;
             this.commandTargetManager = commandTargetManager;
@@ -69,7 +78,7 @@ namespace Game
         private void Update()
         {
             aircraft.Update(Time.deltaTime);
-            aiController.Update(Time.deltaTime);
+            combatController.Update(Time.deltaTime);
         }
 
         private void FixedUpdate()
@@ -98,6 +107,7 @@ namespace Game
             commandManager.RemoveCommandable(this);
             commandTargetManager.RemoveTarget(this);
             aircraft.ReleaseRunway();
+            combatController.Disengage();
             if (formationMember.Formation != null)
             {
                 bool wasLeader = formationMember.PositionIndex == 0;

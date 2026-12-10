@@ -127,7 +127,7 @@ namespace Game
                     newAircraft.FormationMember.Formation = currentFormation;
                     if(newAircraft.Team == Team.Blue)
                     {
-                        controllableAircraftManager.AddControllableAircraft(newAircraft.Aircraft, newAircraft.AIController, null, null, null);
+                        controllableAircraftManager.AddControllableAircraft(newAircraft.Aircraft, newAircraft.CombatController, null, null, null);
                     }
                     RegisterAircraftForCommandSystem(newAircraft);
                     formationCommandSystem.Register(newAircraft.AIController);
@@ -155,7 +155,7 @@ namespace Game
                     newAircraft.FormationMember.Formation = currentFormation;
                     if(newAircraft.Team == Team.Blue)
                     {
-                        controllableAircraftManager.AddControllableAircraft(newAircraft.Aircraft, newAircraft.AIController, null, null, null);
+                        controllableAircraftManager.AddControllableAircraft(newAircraft.Aircraft, newAircraft.CombatController, null, null, null);
                     }
                     RegisterAircraftForCommandSystem(newAircraft);
                     formationCommandSystem.Register(newAircraft.AIController);

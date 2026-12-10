@@ -1,12 +1,10 @@
 using CommandSystem;
 using TargetingSystem;
-using UnityEngine;
 
 namespace Game.Commands
 {
     /// <summary>
-    /// Demo-level "engage" order: sends the commandable to intercept the target's current
-    /// position by reusing the existing waypoint-following AI state. Not a combat system.
+    /// Orders the commandable's combat AI to engage the target.
     /// </summary>
     public class AttackCommand : ICommand
     {
@@ -21,7 +19,7 @@ namespace Game.Commands
         {
             if (commandable is AircraftFacade aircraftFacade)
             {
-                aircraftFacade.AIController.SetWaypoints(new Vector3[] { target.Transform.position });
+                aircraftFacade.CombatController.Engage(target);
             }
         }
         

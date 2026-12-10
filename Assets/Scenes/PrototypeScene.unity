@@ -1399,7 +1399,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   team: 1
   formationType: 2
-  count: 6
+  count: 1
   spacing: 10
   altitudeSpacing: 5
   wayPoints:
@@ -1803,7 +1803,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   team: 0
   formationType: 2
-  count: 3
+  count: 2
   spacing: 10
   altitudeSpacing: 5
   wayPoints:

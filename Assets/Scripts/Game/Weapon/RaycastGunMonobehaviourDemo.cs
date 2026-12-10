@@ -1,10 +1,12 @@
 using UnityEngine;
 using WeaponSystem;
 using HealthSystem;
+using TargetingSystem;
+using AircraftController.CombatAI;
 
 namespace Game
 {
-    public class RaycastGunMonobehaviourDemo : WeaponMonoBehaviour
+    public class RaycastGunMonobehaviourDemo : WeaponMonoBehaviour, ICombatWeapon
     {
         [SerializeField]
         private float range;
@@ -15,7 +17,15 @@ namespace Game
         [SerializeField]
         private GameObject bulletLine;
 
+        [Header("Combat AI")]
+        [SerializeField]
+        private float maxFiringAngle = 5f;
+
         private float bulletLife = 0;
+
+        public float Range => range;
+        public float MaxFiringAngle => maxFiringAngle;
+        public bool HasAmmo => weapon.RemainingAmmo > 0;
 
         private class GunRaycastDemo : GunRaycastBased
         {
@@ -50,11 +60,26 @@ namespace Game
         public void Fire()
         {
             Debug.Log("Firing Raycast Gun");
+            FireAndShowBullet();
+        }
+
+        /// <summary>
+        /// The gun shoots along its barrel, so the target is only used by the AI to decide when to pull the trigger.
+        /// </summary>
+        public bool Fire(ITargetable target)
+        {
+            return FireAndShowBullet();
+        }
+
+        private bool FireAndShowBullet()
+        {
             if (weapon.Fire())
             {
                 bulletLife = 0.035f;
                 bulletLine.SetActive(true);
+                return true;
             }
+            return false;
         }
     }
 }

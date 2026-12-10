@@ -403,6 +403,7 @@ MonoBehaviour:
   range: 300
   damageAmount: 10
   bulletLine: {fileID: 5754861119620559998}
+  maxFiringAngle: 5
 --- !u!1 &1302067697
 GameObject:
   m_ObjectHideFlags: 0
@@ -1287,6 +1288,19 @@ MonoBehaviour:
   rigidbody: {fileID: 1604655158}
   aircraftTransform: {fileID: 6087905188102575368}
   team: 0
+  combatAISettings:
+    autoAcquireTargets: 1
+    acquireRange: 1500
+    threatRange: 600
+    threatTailCone: 60
+    threatAimCone: 30
+    minEvadeTime: 2
+    closeDistance: 300
+    closureSpeed: 5
+    maxLeadTime: 3
+    attackLeadTime: 0
+    envelopeExitMargin: 1.15
+    maxAltitudeOffset: 50
 --- !u!1 &6900703714199412117
 GameObject:
   m_ObjectHideFlags: 0
@@ -1538,9 +1552,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e260f8ab4d4d7b478ddb2e66c68fc6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxAmmo: 10
+  maxAmmo: 2
   bulletsPerSecond: 0.5
   barrelGO: {fileID: 9051132785111053509}
+  combatRange: 800
+  maxFiringAngle: 30
 --- !u!1001 &5941528876569895416
 PrefabInstance:
   m_ObjectHideFlags: 0

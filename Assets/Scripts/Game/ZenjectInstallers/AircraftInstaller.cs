@@ -1,5 +1,6 @@
 using AircraftController;
 using AircraftController.AircraftAI;
+using AircraftController.CombatAI;
 using Common;
 using HealthSystem;
 using Locomotion;
@@ -19,6 +20,8 @@ namespace ZenjectInstallers
         private Transform aircraftTransform;
         [SerializeField]
         private Team team;
+        [SerializeField]
+        private CombatAISettings combatAISettings = new CombatAISettings();
 
 
         public override void InstallBindings()
@@ -30,11 +33,38 @@ namespace ZenjectInstallers
             InstallFormationMember();
             InstallAircraft();
             InstallAircraftAI();
+            InstallCombatAI();
         }
 
         private void InstallAircraftAI()
         {
             Container.BindInterfacesAndSelfTo<AircraftAIController>().AsSingle().WithArguments(aircraftTransform).NonLazy();
+        }
+
+        /// <summary>
+        /// The combat AI wraps the formation AI and decides which of the two flies the aircraft.
+        /// Bound as itself only, so <see cref="IAircraftController"/> still resolves to the formation AI.
+        /// </summary>
+        private void InstallCombatAI()
+        {
+            Container.Bind<AircraftCombatController>().FromMethod(context => CreateCombatController(context.Container)).AsSingle().NonLazy();
+        }
+
+        private AircraftCombatController CreateCombatController(DiContainer container)
+        {
+            ICombatWeapon[] weapons = aircraftTransform.GetComponentsInChildren<ICombatWeapon>(true);
+            if (weapons.Length == 0)
+            {
+                Debug.LogWarning($"[AircraftInstaller] No ICombatWeapon found under {aircraftTransform.name}; the combat AI will chase but never fire.", this);
+            }
+
+            return new AircraftCombatController(
+                container.Resolve<IAircraft>(),
+                container.Resolve<AircraftAIController>(),
+                team,
+                new TargetTrackerCombatSensor(container.Resolve<TargetTracker>()),
+                weapons,
+                combatAISettings);
         }
 
         private void InstallAircraft()
