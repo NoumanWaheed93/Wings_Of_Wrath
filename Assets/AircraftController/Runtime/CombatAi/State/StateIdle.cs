@@ -11,6 +11,8 @@ namespace AircraftController.CombatAI
 
         public override void Enter()
         {
+            // Holding a six may have left the airbrake on.
+            controller.ReleaseBrake();
         }
 
         public override void Update(float simulationDeltaTime)

@@ -19,6 +19,7 @@ namespace AircraftController.CombatAI
         {
             controller.SetAfterBurner(true);
             controller.SetDesiredSpeed(controller.MaxSpeed);
+            controller.ReleaseBrake();
         }
 
         public override void Update(float simulationDeltaTime)

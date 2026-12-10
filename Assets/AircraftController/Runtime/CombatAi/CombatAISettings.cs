@@ -25,10 +25,10 @@ namespace AircraftController.CombatAI
         public float minEvadeTime = 2f;
 
         [Header("Pursuit")]
-        [Tooltip("Within this distance the aircraft matches the target's speed instead of running at max speed.")]
+        [Tooltip("Within this distance the aircraft stops lead pursuit and flies onto the target's six.")]
         public float closeDistance = 300f;
-        [Tooltip("Extra speed over the target's when closing in.")]
-        public float closureSpeed = 5f;
+        [Tooltip("How far behind the target to sit. Speed is controlled to hold this point. Keep it inside the gun range.")]
+        public float sixDistance = 150f;
         [Tooltip("Upper limit for how far ahead the lead pursuit predicts, in seconds.")]
         public float maxLeadTime = 3f;
 

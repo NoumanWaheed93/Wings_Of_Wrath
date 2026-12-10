@@ -155,6 +155,38 @@ namespace AircraftController.CombatAI
             desiredSpeed = Mathf.Clamp(speed, LowSpeed, MaxSpeed);
         }
 
+        /// <summary>
+        /// The point <see cref="CombatAISettings.sixDistance"/> behind the target, along its nose.
+        /// </summary>
+        public Vector3 GetSixPoint(TrackedTarget target)
+        {
+            return target.Position - CombatManeuvers.Flatten(target.Forward).normalized * Settings.sixDistance;
+        }
+
+        /// <summary>
+        /// Controls speed, and the airbrake, to sit on the target's six: closes in at full speed, then matches
+        /// the target's speed in time to arrive without overshooting. Steering is left to the caller.
+        /// </summary>
+        public void HoldSixOf(TrackedTarget target)
+        {
+            if (isActive == false)
+            {
+                // The airbrake is applied straight to the aircraft, so leave it to the player while they fly.
+                SetDesiredSpeed(target.Speed);
+                return;
+            }
+
+            SetDesiredSpeed(FollowSpeedUtility.GetSpeedToFollow(Aircraft, GetSixPoint(target), target.Position, target.Velocity));
+        }
+
+        public void ReleaseBrake()
+        {
+            if (isActive)
+            {
+                Aircraft.MovementHandler.SetBrake(0f);
+            }
+        }
+
         public void SetAfterBurner(bool isOn)
         {
             afterBurner = isOn;
