@@ -10,16 +10,23 @@ namespace Game
         [SerializeField]
         private TrailRenderer trail;
 
+        [SerializeField, Tooltip("Seconds before a projectile that hit nothing returns to the pool. 0 keeps it flying until it hits something.")]
+        private float lifetime;
+
         private Projectile projectile;
         private IMemoryPool pool;
-        private bool isActive;
+        protected bool isActive;
+        private float despawnTime;
         
         public Transform Transform => transform;
 
         protected virtual void Awake()
         {
             projectile = GetComponent<Projectile>();
-            GetComponent<CollisionDamager>().OnCollided += OnCollided;
+            if (TryGetComponent<CollisionDamager>(out var collisionDamager))
+            {
+                collisionDamager.OnCollided += OnCollided;
+            }
         }
 
         public void SetPool(IMemoryPool pool)
@@ -27,7 +34,20 @@ namespace Game
             this.pool = pool;
         }
 
+        private void Update()
+        {
+            if (isActive && lifetime > 0f && Time.time >= despawnTime)
+            {
+                Despawn();
+            }
+        }
+
         private void OnCollided()
+        {
+            Despawn();
+        }
+
+        protected void Despawn()
         {
             // A single impact can raise this event more than once (e.g. the missile's collision
             // and a trigger overlap both firing), so guard against despawning the same item twice.
@@ -38,11 +58,15 @@ namespace Game
             pool.Despawn(this);
         }
 
-        public void Launch(Transform barrel)
+        public virtual void Launch(Transform barrel)
         {
             isActive = true;
+            despawnTime = Time.time + lifetime;
             projectile.Launch(barrel);
-            trail.Clear();
+            if (trail != null)
+            {
+                trail.Clear();
+            }
         }
     }
 }

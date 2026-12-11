@@ -32,7 +32,7 @@ namespace Game
 
         private GuidedProjectileLauncherMonobehaviour guidedProjectileLauncher;
 
-        private RaycastGunMonobehaviourDemo gun;
+        private ProjectileGunMonobehaviour gun;
 
         public Transform Target { set => SetPlayer(value); }
 
@@ -61,7 +61,7 @@ namespace Game
             aircraftControlsMenu.SetMeshRenderer(playerMeshRenderer);
 
             this.guidedProjectileLauncher = playerTransform.GetComponentInChildren<GuidedProjectileLauncherMonobehaviour>();
-            this.gun = playerTransform.GetComponentInChildren<RaycastGunMonobehaviourDemo>();
+            this.gun = playerTransform.GetComponentInChildren<ProjectileGunMonobehaviour>();
 
             AircraftFacade facade = playerTransform.GetComponent<AircraftFacade>();
             playerPilot = facade != null ? facade.Aircraft.Pilot : null;
