@@ -1296,7 +1296,7 @@ MonoBehaviour:
     threatAimCone: 30
     minEvadeTime: 2
     closeDistance: 300
-    sixDistance: 150
+    sixDistance: 50
     maxLeadTime: 3
     attackLeadTime: 0
     envelopeExitMargin: 1.15
