@@ -43,7 +43,7 @@ namespace AircraftController
             
             aircraftController.SeekSpeed(aircraftController.DesiredSpeed);
             aircraftController.CalculateAndSetPitch(altitudeTarget + aircraftController.AltitudeOffset, pitchDistance);
-            aircraftController.MovementHandler.Turn(aircraftController.TurnInput);
+            aircraftController.MovementHandler.Turn(aircraftController.Pilot.LimitTurn(aircraftController.TurnInput));
         }
 
         private void CollisionAvoidance(float simulationDeltaTime)

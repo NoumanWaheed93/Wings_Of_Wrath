@@ -19,6 +19,7 @@ namespace AircraftController
         TouchDown StateTouchDown { get; }
         float Throttle { get; set; }
         Transform Transform { get; }
+        PilotStamina Pilot { get; }
         float TurnInput { get; set; }
         float DesiredSpeed { get; set; }
         float AltitudeOffset { get; set; }

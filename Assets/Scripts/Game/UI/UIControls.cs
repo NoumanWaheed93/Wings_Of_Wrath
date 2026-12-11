@@ -1,3 +1,4 @@
+using AircraftController;
 using Common;
 using Locomotion;
 using NomiUIExtensions;
@@ -23,6 +24,10 @@ namespace Game
         private FireHoldableButton fireHoldableButton;
         [SerializeField]
         private Button btnMissile;
+        [SerializeField]
+        private PilotStaminaView pilotStaminaView;
+
+        private PilotStamina playerPilot;
 
 
         private GuidedProjectileLauncherMonobehaviour guidedProjectileLauncher;
@@ -57,7 +62,16 @@ namespace Game
 
             this.guidedProjectileLauncher = playerTransform.GetComponentInChildren<GuidedProjectileLauncherMonobehaviour>();
             this.gun = playerTransform.GetComponentInChildren<RaycastGunMonobehaviourDemo>();
+
+            AircraftFacade facade = playerTransform.GetComponent<AircraftFacade>();
+            playerPilot = facade != null ? facade.Aircraft.Pilot : null;
+            if (pilotStaminaView != null)
+            {
+                pilotStaminaView.Pilot = playerPilot;
+            }
         }
+
+        private bool IsPilotBlackedOut => playerPilot != null && playerPilot.IsBlackedOut;
 
         private void OnThumbDriftHoldStart()
         {
@@ -71,11 +85,19 @@ namespace Game
 
         private void OnClick_FireMissileButton()
         {
+            if (IsPilotBlackedOut)
+            {
+                return;
+            }
             guidedProjectileLauncher.Fire();
         }
 
         private void OnHold_FireGunButton()
         {
+            if (IsPilotBlackedOut)
+            {
+                return;
+            }
             gun.Fire();
         }
     

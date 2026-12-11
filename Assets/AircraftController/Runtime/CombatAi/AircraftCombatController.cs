@@ -159,8 +159,37 @@ namespace AircraftController.CombatAI
 
         public void SteerTowards(Vector3 point)
         {
+            SteerTowards(point, Settings.staminaReserve);
+        }
+
+        /// <summary>
+        /// Steers towards <paramref name="point"/>, pulling only as hard as the pilot can afford: once stamina falls
+        /// below <paramref name="staminaReserve"/>, turns are eased off towards the G load the pilot can hold.
+        /// </summary>
+        public void SteerTowards(Vector3 point, float staminaReserve)
+        {
             Debug.DrawLine(Transform.position, point, Color.red);
-            turnInput = CombatManeuvers.TurnInputTowards(Transform, point);
+            float turn = CombatManeuvers.TurnInputTowards(Transform, point);
+            float limit = GetAffordableTurnInput(staminaReserve);
+            turnInput = Mathf.Clamp(turn, -limit, limit);
+        }
+
+        private float GetAffordableTurnInput(float staminaReserve)
+        {
+            PilotStamina pilot = Aircraft.Pilot;
+            float spare = Mathf.InverseLerp(staminaReserve * 0.5f, staminaReserve, pilot.StaminaFraction);
+            return Mathf.Lerp(GetSustainableTurnInput(pilot), 1f, spare);
+        }
+
+        /// <summary>The largest turn input that keeps the G load within the pilot's tolerance at the current speed.</summary>
+        private float GetSustainableTurnInput(PilotStamina pilot)
+        {
+            float turnRate = Aircraft.MovementHandler.AerodynamicMovementData.maxTurn * Mathf.Max(CurrentSpeed, 1f);
+            if (turnRate <= 0f)
+            {
+                return 1f;
+            }
+            return Mathf.Clamp01(pilot.GetAccelerationAtLoad(pilot.Settings.gTolerance) / turnRate);
         }
 
         public void SetDesiredSpeed(float speed)
@@ -234,10 +263,10 @@ namespace AircraftController.CombatAI
             return false;
         }
 
-        /// <summary>Fires every weapon that can hit the target. Does nothing while the player is in control.</summary>
+        /// <summary>Fires every weapon that can hit the target. Does nothing while the player is in control or the pilot is blacked out.</summary>
         public void FireWeaponsAt(TrackedTarget target)
         {
-            if (isActive == false)
+            if (isActive == false || Aircraft.Pilot.IsBlackedOut)
             {
                 return;
             }

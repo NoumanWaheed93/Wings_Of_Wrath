@@ -19,6 +19,9 @@ namespace AircraftController
         private Transform transform;
         public Transform Transform { get => transform; }
 
+        private PilotStamina pilot;
+        public PilotStamina Pilot { get => pilot; }
+
         private Rigidbody rigidbody; //do not remove even if it is not used. Only remove it in production review.
 
         #region States
@@ -79,10 +82,11 @@ namespace AircraftController
             RunwayInUse = null;
         }
 
-        public Aircraft(IAircraftMovementData movementData, Transform transform, Rigidbody rigidbody)
+        public Aircraft(IAircraftMovementData movementData, Transform transform, Rigidbody rigidbody, PilotSettings pilotSettings = null)
         {
             this.transform = transform;
             this.rigidbody = rigidbody;
+            pilot = new PilotStamina(pilotSettings);
 
             stateMachine = new AircraftStateMachine();
             movementHandler = new AircraftMovementHandler(movementData, transform, rigidbody);
@@ -112,6 +116,7 @@ namespace AircraftController
 
         public void Update(float simulationDeltaTime)
         {
+            pilot.Update(simulationDeltaTime, movementHandler.CurrSpeed * AngularVelocity.magnitude);
             stateMachine.currentState.Update(simulationDeltaTime);
             orientationController.Update(simulationDeltaTime);
         }

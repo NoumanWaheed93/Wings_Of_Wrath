@@ -42,6 +42,14 @@ namespace AircraftController.CombatAI
         [Tooltip("While the player flies, speed is controlled for the pursuit when the selected target is within this angle off the nose, in degrees.")]
         public float playerAssistMaxAngleOff = 60f;
 
+        [Header("Pilot stamina")]
+        [Tooltip("Below this share of stamina the AI eases its turns off towards a G load the pilot can hold, keeping the rest for emergencies.")]
+        [Range(0f, 1f)]
+        public float staminaReserve = 0.5f;
+        [Tooltip("The same while breaking from a threat on the tail. Lower, as being shot is worse than greying out.")]
+        [Range(0f, 1f)]
+        public float evadeStaminaReserve = 0.15f;
+
         [Header("Altitude")]
         [Tooltip("Largest altitude change from the normal flight altitude used to follow a target.")]
         public float maxAltitudeOffset = 50f;

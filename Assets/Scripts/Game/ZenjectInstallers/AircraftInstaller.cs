@@ -22,6 +22,8 @@ namespace ZenjectInstallers
         private Team team;
         [SerializeField]
         private CombatAISettings combatAISettings = new CombatAISettings();
+        [SerializeField]
+        private PilotSettings pilotSettings = new PilotSettings();
 
 
         public override void InstallBindings()
@@ -70,7 +72,7 @@ namespace ZenjectInstallers
         private void InstallAircraft()
         {
             Container.BindInterfacesAndSelfTo<Aircraft>().AsSingle()
-                .WithArguments(movementData, aircraftTransform, rigidbody);
+                .WithArguments(movementData, aircraftTransform, rigidbody, pilotSettings);
         }
 
         private void InstallHealth()

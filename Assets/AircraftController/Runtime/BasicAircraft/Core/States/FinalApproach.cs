@@ -21,7 +21,7 @@ namespace AircraftController
         {
             aircraftController.SeekSpeed(GlobalAircraftControllerSettings.finalApproachSpeed);
             LowerAltitude();
-            aircraftController.MovementHandler.Turn(aircraftController.TurnInput);
+            aircraftController.MovementHandler.Turn(aircraftController.Pilot.LimitTurn(aircraftController.TurnInput));
             if (IsFinalApproachDone())
             {
                 MoveToTouchDown();

@@ -4,6 +4,9 @@ namespace AircraftController
     public class AircraftPlayerController : IAircraftController
     {
         private IAircraft aircraft;
+        /// <summary>
+        /// The aircraft the player flies. Its pilot gets the player's extra stamina, and the previous one loses it.
+        /// </summary>
         public IAircraft Aircraft 
         { 
             get 
@@ -12,8 +15,18 @@ namespace AircraftController
             } 
             set 
             { 
+                SetIsPlayerPilot(aircraft, false);
                 aircraft = value; 
+                SetIsPlayerPilot(aircraft, true);
             } 
+        }
+
+        private static void SetIsPlayerPilot(IAircraft aircraft, bool isPlayer)
+        {
+            if (aircraft?.Pilot != null)
+            {
+                aircraft.Pilot.IsPlayer = isPlayer;
+            }
         }
 
         private const float DefaultDesiredSpeed = 80f;

@@ -1301,7 +1301,19 @@ MonoBehaviour:
     attackLeadTime: 0
     envelopeExitMargin: 1.15
     playerAssistMaxAngleOff: 60
+    staminaReserve: 0.5
+    evadeStaminaReserve: 0.15
     maxAltitudeOffset: 50
+  pilotSettings:
+    accelerationPerG: 33
+    gTolerance: 4
+    maxStamina: 100
+    drainPerExcessG: 8
+    recoveryPerSecond: 0.15
+    recoveryDelay: 1
+    wakeUpStamina: 0.35
+    greyOutStamina: 0.3
+    playerStaminaMultiplier: 1.5
 --- !u!1 &6900703714199412117
 GameObject:
   m_ObjectHideFlags: 0

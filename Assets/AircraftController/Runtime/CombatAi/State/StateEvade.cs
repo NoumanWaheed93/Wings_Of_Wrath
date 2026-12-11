@@ -31,7 +31,8 @@ namespace AircraftController.CombatAI
                 lastThreatPosition = threat.Position;
             }
 
-            controller.SteerTowards(CombatManeuvers.BreakTurnPoint(controller.Transform, lastThreatPosition, BreakPointDistance));
+            controller.SteerTowards(CombatManeuvers.BreakTurnPoint(controller.Transform, lastThreatPosition, BreakPointDistance),
+                controller.Settings.evadeStaminaReserve);
             controller.SetDesiredSpeed(controller.MaxSpeed);
         }
 
