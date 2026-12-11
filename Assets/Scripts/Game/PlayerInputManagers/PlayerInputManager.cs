@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace Game
 {
-    public class PlayerInputManager : IAircraftPlayerInputManager
+    public class PlayerInputManager : IAircraftPlayerInputManager, IPlayerWeaponInput
     {
         private InputAction steerAction;
         private InputAction afterBurnerAction;
@@ -17,12 +17,20 @@ namespace Game
 
         public bool IsAfterBurnerOn => afterBurnerAction.IsPressed();
 
-        public PlayerInputManager(InputAction steerAction, InputAction afterBurnerAction)
+        public bool IsFireCannonHeld => fireCannonAction.IsPressed();
+
+        public bool WasFireMissilePressed => fireMissileAction.WasPressedThisFrame();
+
+        public PlayerInputManager(InputAction steerAction, InputAction afterBurnerAction, InputAction fireCannonAction, InputAction fireMissileAction)
         {
             this.steerAction = steerAction;
             this.afterBurnerAction = afterBurnerAction;
+            this.fireCannonAction = fireCannonAction;
+            this.fireMissileAction = fireMissileAction;
             steerAction.Enable();
             afterBurnerAction.Enable();
+            fireCannonAction.Enable();
+            fireMissileAction.Enable();
         }
     
     }

@@ -24,6 +24,25 @@ namespace AircraftController.CombatAI
         [Tooltip("The evade state lasts at least this long, so it does not flicker.")]
         public float minEvadeTime = 2f;
 
+        [Header("Defensive maneuvers")]
+        [Tooltip("How hard the AI pulls in a defensive maneuver: 1 is full stick, lower is wider turns that cost less stamina. Low stamina can still ease it off.")]
+        [Range(0f, 1f)]
+        public float evadeTurnHardness = 0.8f;
+        [Tooltip("How often a 180 degree turn away from the threat is picked, relative to the other maneuvers. 0 never picks it.")]
+        [Min(0f)]
+        public float turn180Weight = 1f;
+        [Tooltip("How often a 90 degree turn away from the threat is picked, relative to the other maneuvers. 0 never picks it.")]
+        [Min(0f)]
+        public float turn90Weight = 1f;
+        [Tooltip("How often a zig-zag is picked, relative to the other maneuvers. 0 never picks it.")]
+        [Min(0f)]
+        public float zigZagWeight = 1f;
+        [Tooltip("How far each zig-zag leg turns off the original heading, in degrees.")]
+        public float zigZagAngle = 45f;
+        [Tooltip("Number of legs in a zig-zag.")]
+        [Min(1)]
+        public int zigZagLegs = 4;
+
         [Header("Pursuit")]
         [Tooltip("Within this distance the aircraft stops lead pursuit and flies onto the target's six.")]
         public float closeDistance = 300f;
@@ -31,6 +50,9 @@ namespace AircraftController.CombatAI
         public float sixDistance = 150f;
         [Tooltip("Upper limit for how far ahead the lead pursuit predicts, in seconds.")]
         public float maxLeadTime = 3f;
+        [Tooltip("How hard the AI pulls to get onto and stay on the target's six, in pursuit and attack: 1 is full stick, lower is wider turns, so a hard-turning target can get away. Low stamina can still ease it off.")]
+        [Range(0f, 1f)]
+        public float pursuitTurnHardness = 1f;
 
         [Header("Attack")]
         [Tooltip("How far ahead of the target to aim while attacking, in seconds. 0 aims straight at it.")]

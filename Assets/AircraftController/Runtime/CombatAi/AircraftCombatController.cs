@@ -163,15 +163,35 @@ namespace AircraftController.CombatAI
         }
 
         /// <summary>
+        /// Steers towards <paramref name="point"/> while chasing the target, pulling no harder than
+        /// <see cref="CombatAISettings.pursuitTurnHardness"/>.
+        /// </summary>
+        public void ChaseTowards(Vector3 point)
+        {
+            Debug.DrawLine(Transform.position, point, Color.red);
+            float hardness = Settings.pursuitTurnHardness;
+            float turn = Mathf.Clamp(CombatManeuvers.TurnInputTowards(Transform, point), -hardness, hardness);
+            SetTurnInput(turn, Settings.staminaReserve);
+        }
+
+        /// <summary>
         /// Steers towards <paramref name="point"/>, pulling only as hard as the pilot can afford: once stamina falls
         /// below <paramref name="staminaReserve"/>, turns are eased off towards the G load the pilot can hold.
         /// </summary>
         public void SteerTowards(Vector3 point, float staminaReserve)
         {
             Debug.DrawLine(Transform.position, point, Color.red);
-            float turn = CombatManeuvers.TurnInputTowards(Transform, point);
+            SetTurnInput(CombatManeuvers.TurnInputTowards(Transform, point), staminaReserve);
+        }
+
+        /// <summary>
+        /// Sets the turn input directly, in [-1, 1] with positive turning right, eased off the same way as
+        /// <see cref="SteerTowards(Vector3, float)"/> when the pilot is low on stamina.
+        /// </summary>
+        public void SetTurnInput(float requestedTurn, float staminaReserve)
+        {
             float limit = GetAffordableTurnInput(staminaReserve);
-            turnInput = Mathf.Clamp(turn, -limit, limit);
+            turnInput = Mathf.Clamp(requestedTurn, -limit, limit);
         }
 
         private float GetAffordableTurnInput(float staminaReserve)

@@ -25,7 +25,7 @@ namespace AircraftController.CombatAI
             }
 
             Vector3 aimPoint = target.Position + target.Velocity * controller.Settings.attackLeadTime;
-            controller.SteerTowards(aimPoint);
+            controller.ChaseTowards(aimPoint);
             controller.MatchAltitudeOf(target.Position);
             controller.HoldSixOf(target);
 

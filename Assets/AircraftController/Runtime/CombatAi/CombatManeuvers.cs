@@ -52,13 +52,18 @@ namespace AircraftController.CombatAI
         }
 
         /// <summary>
-        /// A point to the side, away from <paramref name="threatPosition"/>, for a hard break turn.
+        /// +1 to turn right, -1 to turn left: away from the side <paramref name="threatPosition"/> is on.
+        /// A threat almost dead astern gives a random side, so the break is hard to predict.
         /// </summary>
-        public static Vector3 BreakTurnPoint(Transform self, Vector3 threatPosition, float distance)
+        public static float TurnDirectionAwayFrom(Transform self, Vector3 threatPosition)
         {
-            float threatSide = self.InverseTransformPoint(threatPosition).x;
-            Vector3 awaySide = threatSide < 0f ? self.right : -self.right;
-            return self.position + Flatten(awaySide).normalized * distance;
+            Vector3 local = self.InverseTransformPoint(threatPosition);
+            // Within about 6 degrees of our tail either side is as good as the other.
+            if (Mathf.Abs(local.x) < Mathf.Abs(local.z) * 0.1f)
+            {
+                return UnityEngine.Random.value < 0.5f ? -1f : 1f;
+            }
+            return local.x < 0f ? 1f : -1f;
         }
 
         /// <summary>

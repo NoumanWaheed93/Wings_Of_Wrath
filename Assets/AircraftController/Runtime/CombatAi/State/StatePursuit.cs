@@ -36,13 +36,13 @@ namespace AircraftController.CombatAI
             {
                 Vector3 leadPoint = CombatManeuvers.LeadPoint(position, Mathf.Max(controller.CurrentSpeed, 1f),
                     target.Position, target.Velocity, settings.maxLeadTime);
-                controller.SteerTowards(leadPoint);
+                controller.ChaseTowards(leadPoint);
                 controller.SetDesiredSpeed(controller.MaxSpeed);
                 controller.ReleaseBrake();
                 return;
             }
 
-            controller.SteerTowards(controller.GetSixPoint(target));
+            controller.ChaseTowards(controller.GetSixPoint(target));
             controller.HoldSixOf(target);
         }
 

@@ -27,6 +27,9 @@ namespace Game
         [SerializeField]
         private PilotStaminaView pilotStaminaView;
 
+        [Inject]
+        private IPlayerWeaponInput weaponInput;
+
         private PilotStamina playerPilot;
 
 
@@ -50,6 +53,18 @@ namespace Game
             fireHoldableButton.onHold.RemoveListener(OnHold_FireGunButton);
             thumbDriftInput.OnHoldEnd -= OnThumbDriftHoldEnd;
             btnMissile.onClick.RemoveListener(OnClick_FireMissileButton);
+        }
+
+        private void Update()
+        {
+            if (gun != null && weaponInput.IsFireCannonHeld)
+            {
+                OnHold_FireGunButton();
+            }
+            if (guidedProjectileLauncher != null && weaponInput.WasFireMissilePressed)
+            {
+                OnClick_FireMissileButton();
+            }
         }
 
         private void SetPlayer(Transform playerTransform)

@@ -677,6 +677,16 @@ PrefabInstance:
       propertyPath: team
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 9212165935142684877, guid: d91ac27617af7144d9f31619f2e7210e,
+        type: 3}
+      propertyPath: combatAISettings.evadeTurnHardness
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9212165935142684877, guid: d91ac27617af7144d9f31619f2e7210e,
+        type: 3}
+      propertyPath: combatAISettings.pursuitTurnHardness
+      value: 0.5
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

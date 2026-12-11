@@ -397,10 +397,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::Game.ProjectileGunMonobehaviour
   maxAmmo: 100000
-  bulletsPerSecond: 3
+  bulletsPerSecond: 20
   barrelGO: {fileID: 1218614833}
   range: 300
   maxFiringAngle: 5
+  playerHitRayCount: 7
+  playerHitPlaneHeight: 6
 --- !u!1 &1302067697
 GameObject:
   m_ObjectHideFlags: 0
@@ -1150,9 +1152,16 @@ MonoBehaviour:
     threatTailCone: 60
     threatAimCone: 30
     minEvadeTime: 2
+    evadeTurnHardness: 0.8
+    turn180Weight: 1
+    turn90Weight: 1
+    zigZagWeight: 1
+    zigZagAngle: 45
+    zigZagLegs: 4
     closeDistance: 300
     sixDistance: 50
     maxLeadTime: 3
+    pursuitTurnHardness: 1
     attackLeadTime: 0
     envelopeExitMargin: 1.15
     playerAssistMaxAngleOff: 60

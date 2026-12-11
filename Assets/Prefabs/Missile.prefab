@@ -52,6 +52,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::Game.GuidedProjectileFacade
   trail: {fileID: 3946824842929871801}
+  lifetime: 0
 --- !u!114 &3176515159500070115
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -64,9 +65,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a420695a4e3444940ab9fc20a05311e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 110
+  speed: 160
   m_rigidbody: {fileID: 3176515159500070114}
-  turningSpeed: 1
+  turningSpeed: 3
 --- !u!114 &3994556913578839487
 MonoBehaviour:
   m_ObjectHideFlags: 0

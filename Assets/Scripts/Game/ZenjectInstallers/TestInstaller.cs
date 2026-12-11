@@ -26,6 +26,8 @@ namespace ZenjectInstallers {
         [Header("Player Input Actions")]
         public InputAction SteerAction;
         public InputAction AfterBurnerAction;
+        public InputAction FireCannonAction = new InputAction("FireCannon", binding: "<Keyboard>/leftCtrl");
+        public InputAction FireMissileAction = new InputAction("FireMissile", binding: "<Keyboard>/leftShift");
 
         [Space]
         [Header("Formation Command Actions")]
@@ -46,9 +48,9 @@ namespace ZenjectInstallers {
 
         private void InstallPlayerAircraftController()
         {
-            Container.Bind<IAircraftPlayerInputManager>().To<Game.PlayerInputManager>()
+            Container.BindInterfacesTo<Game.PlayerInputManager>()
             .AsSingle()
-            .WithArguments(SteerAction, AfterBurnerAction);
+            .WithArguments(SteerAction, AfterBurnerAction, FireCannonAction, FireMissileAction);
             Container.Bind<AircraftPlayerController>().AsSingle();
             Container.BindInterfacesAndSelfTo<PlayerControllerZenjectWrapper>().AsSingle();
         }
