@@ -137,7 +137,13 @@ namespace AircraftController.CombatAI
                 Awareness.SetTarget(sensor.SelectedTarget);
             }
 
-            Awareness.Update(simulationDeltaTime, mayAcquireTarget: isActive);
+            Awareness.Update(simulationDeltaTime);
+
+            if (isActive == false)
+            {
+                SelectAcquiredTargetForPlayer();
+            }
+
             stateMachine.Update(simulationDeltaTime);
             UpdatePlayerSpeedAssist();
 
@@ -153,6 +159,19 @@ namespace AircraftController.CombatAI
             Aircraft.DesiredSpeed = desiredSpeed;
             Aircraft.AfterBurnerInput = afterBurner;
             Aircraft.AltitudeOffset = altitudeOffset;
+        }
+
+        /// <summary>
+        /// When the player has no target, or theirs is gone, the one the awareness picked becomes their selection.
+        /// A valid target the player picked is never replaced.
+        /// </summary>
+        private void SelectAcquiredTargetForPlayer()
+        {
+            ITargetable acquired = Awareness.Target?.Targetable;
+            if (acquired != null && acquired != sensor.SelectedTarget)
+            {
+                sensor.SelectedTarget = acquired;
+            }
         }
 
         #region Pilot actions used by the combat states

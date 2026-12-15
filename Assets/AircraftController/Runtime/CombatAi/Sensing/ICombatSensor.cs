@@ -12,7 +12,8 @@ namespace AircraftController.CombatAI
 
         /// <summary>
         /// The target the player picked, or null. Followed instead of picking one while the player flies.
+        /// Set by the combat AI when the player has none, so the player gets a target picked for them.
         /// </summary>
-        ITargetable SelectedTarget { get; }
+        ITargetable SelectedTarget { get; set; }
     }
 }

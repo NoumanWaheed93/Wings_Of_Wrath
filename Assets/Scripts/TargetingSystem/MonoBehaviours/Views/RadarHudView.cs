@@ -96,12 +96,19 @@ namespace TargetingSystem
 
         private void OnSelect_Target(ITargetable target)
         {
-            targetIcons[target].Highlight();
+            if (target != null && targetIcons.TryGetValue(target, out TargetIconView icon))
+            {
+                icon.Highlight();
+            }
         }
 
+        // The deselected target may already have left the radar, e.g. when it was shot down.
         private void OnDeselect_Target(ITargetable target)
         {
-            targetIcons[target].UnHighlight();
+            if (target != null && targetIcons.TryGetValue(target, out TargetIconView icon))
+            {
+                icon.UnHighlight();
+            }
         }
     }
 }
