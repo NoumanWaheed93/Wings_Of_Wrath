@@ -13,18 +13,11 @@ namespace Game
 {
     public class FormationCreator : MonoBehaviour
     {
-        public enum Formation
-        {
-            Trail,
-            Echelon,
-            ArrowHead,
-            BattleSpread
-        }
-
         [SerializeField]
         private Team team;
+        [Tooltip("The shape the formation spawns in. The player can change it later from the command panel.")]
         [SerializeField]
-        private Formation formationType;
+        private FormationShape formationType;
 
 
         [SerializeField]
@@ -199,25 +192,7 @@ namespace Game
 
         private Formation<AircraftFormationMember> CreateFormation()
         {
-            Formation<AircraftFormationMember> formation;
-            switch (formationType)
-            {
-                case Formation.Trail:
-                    formation = new Trail<AircraftFormationMember>();
-                    break;
-                case Formation.Echelon:
-                    formation = new Echelon<AircraftFormationMember>();
-                    break;
-                case Formation.ArrowHead:
-                    formation = new ArrowHead<AircraftFormationMember>();
-                    break;
-                case Formation.BattleSpread:
-                    formation = new BattleSpread<AircraftFormationMember>();
-                    break;
-                default:
-                    throw new System.ArgumentException("Invalid formation type");
-            }
-
+            Formation<AircraftFormationMember> formation = new ShapedFormation<AircraftFormationMember>(formationType);
             formation.spacing = spacing;
             formation.altitudeSpacing = altitudeSpacing;
             return formation;

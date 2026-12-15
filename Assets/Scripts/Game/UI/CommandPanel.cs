@@ -13,10 +13,15 @@ namespace Game
     /// UI Toolkit panel for giving commands to the aircraft of the currently selected formation.
     /// The player's own aircraft is left out. Every other wingman is commanded unless the player deselects it.
     /// Commands that need a target show a list of enemy targets, nearest first.
+    /// The formation command changes the whole formation's shape and spacing, whichever wingmen are selected.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class CommandPanel : MonoBehaviour
     {
+        [Tooltip("Range of the formation spacing slider, in metres.")]
+        [SerializeField]
+        private Vector2 spacingRange = new Vector2(5f, 60f);
+
         private const string HIDDEN_CLASS = "cmd-panel--hidden";
         private const string STEP_HIDDEN_CLASS = "cmd-step--hidden";
         private const string ITEM_CLASS = "cmd-item";
@@ -37,8 +42,17 @@ namespace Game
         private VisualElement commandList;
         private VisualElement targetStep;
         private ScrollView targetList;
+        private VisualElement formationStep;
+        private VisualElement shapeList;
+        private Slider spacingSlider;
+        private Label spacingLabel;
+        private Button formationApplyButton;
+        private Button formationCancelButton;
+        private Button formationButton;
 
         private readonly List<Button> commandButtons = new List<Button>();
+        private readonly Dictionary<FormationShape, Button> shapeButtons = new Dictionary<FormationShape, Button>();
+        private FormationShape chosenShape;
         private readonly List<AircraftFacade> wingmen = new List<AircraftFacade>();
         private readonly Dictionary<AircraftFacade, Button> wingmanButtons = new Dictionary<AircraftFacade, Button>();
         // Wingmen are commanded by default, so the panel remembers who was left out rather than who was picked.
@@ -90,15 +104,27 @@ namespace Game
             commandList = root.Q<VisualElement>("command-list");
             targetStep = root.Q<VisualElement>("target-step");
             targetList = root.Q<ScrollView>("target-list");
+            formationStep = root.Q<VisualElement>("formation-step");
+            shapeList = root.Q<VisualElement>("shape-list");
+            spacingSlider = root.Q<Slider>("slider-spacing");
+            spacingLabel = root.Q<Label>("label-spacing");
+            formationApplyButton = root.Q<Button>("btn-formation-apply");
+            formationCancelButton = root.Q<Button>("btn-formation-cancel");
 
             openButton.clicked += OnClick_Open;
             closeButton.clicked += OnClick_Close;
             allButton.clicked += OnClick_All;
             cancelButton.clicked += OnClick_Cancel;
+            formationApplyButton.clicked += OnClick_ApplyFormation;
+            formationCancelButton.clicked += OnClick_Cancel;
+            spacingSlider.lowValue = spacingRange.x;
+            spacingSlider.highValue = spacingRange.y;
+            spacingSlider.RegisterValueChangedCallback(OnSpacingChanged);
 
             // The UIDocument rebuilds its tree when re-enabled, so every generated element has to be made again.
             wingmanButtons.Clear();
             CreateCommandButtons();
+            CreateShapeButtons();
             ShowCommandStep();
             statusLabel.text = string.Empty;
             SetPanelOpen(false);
@@ -111,6 +137,9 @@ namespace Game
             closeButton.clicked -= OnClick_Close;
             allButton.clicked -= OnClick_All;
             cancelButton.clicked -= OnClick_Cancel;
+            formationApplyButton.clicked -= OnClick_ApplyFormation;
+            formationCancelButton.clicked -= OnClick_Cancel;
+            spacingSlider.UnregisterValueChangedCallback(OnSpacingChanged);
         }
 
         private void Start()
@@ -241,6 +270,9 @@ namespace Game
                 button.SetEnabled(selectedCount > 0);
             }
 
+            // Reshapes the whole formation, so it only needs wingmen to exist, not to be selected.
+            formationButton.SetEnabled(wingmen.Count > 0 && formation is ShapedFormation<AircraftFormationMember>);
+
             // Every chosen wingman may have died while a target was being picked.
             if (pendingDefinition != null && selectedCount == 0)
             {
@@ -266,6 +298,78 @@ namespace Game
                 commandList.Add(button);
                 commandButtons.Add(button);
             }
+
+            formationButton = new Button(OpenFormationStep) { text = "Formation" };
+            formationButton.AddToClassList(COMMAND_CLASS);
+            commandList.Add(formationButton);
+        }
+
+        private void CreateShapeButtons()
+        {
+            shapeList.Clear();
+            shapeButtons.Clear();
+
+            foreach (FormationShape shape in System.Enum.GetValues(typeof(FormationShape)))
+            {
+                FormationShape captured = shape;
+                Button button = new Button(() => ChooseShape(captured)) { text = ShapedFormation<AircraftFormationMember>.GetDisplayName(shape) };
+                button.AddToClassList(COMMAND_CLASS);
+                shapeList.Add(button);
+                shapeButtons.Add(shape, button);
+            }
+        }
+
+        private void OpenFormationStep()
+        {
+            if (!(formation is ShapedFormation<AircraftFormationMember> shaped))
+            {
+                return;
+            }
+
+            pendingDefinition = null;
+            commandStep.AddToClassList(STEP_HIDDEN_CLASS);
+            targetStep.AddToClassList(STEP_HIDDEN_CLASS);
+            formationStep.RemoveFromClassList(STEP_HIDDEN_CLASS);
+
+            ChooseShape(shaped.Shape);
+            spacingSlider.value = shaped.spacing;
+            UpdateSpacingLabel(spacingSlider.value);
+        }
+
+        private void ChooseShape(FormationShape shape)
+        {
+            chosenShape = shape;
+            foreach (KeyValuePair<FormationShape, Button> pair in shapeButtons)
+            {
+                pair.Value.EnableInClassList(SELECTED_ITEM_CLASS, pair.Key == shape);
+            }
+        }
+
+        private void OnSpacingChanged(ChangeEvent<float> evt)
+        {
+            // Whole metres keep the value readable and the slider from producing long decimals.
+            float rounded = Mathf.Round(evt.newValue);
+            if (!Mathf.Approximately(rounded, evt.newValue))
+            {
+                spacingSlider.SetValueWithoutNotify(rounded);
+            }
+            UpdateSpacingLabel(rounded);
+        }
+
+        private void UpdateSpacingLabel(float spacing)
+        {
+            spacingLabel.text = $"{spacing:0} m";
+        }
+
+        private void OnClick_ApplyFormation()
+        {
+            if (formation is ShapedFormation<AircraftFormationMember> shaped)
+            {
+                shaped.SetShape(chosenShape);
+                shaped.spacing = Mathf.Round(spacingSlider.value);
+                statusLabel.text = $"Formation: {ShapedFormation<AircraftFormationMember>.GetDisplayName(chosenShape)}, {shaped.spacing:0} m";
+            }
+            ShowCommandStep();
         }
 
         private void ChooseCommand(ICommandDefinition definition)
@@ -334,6 +438,7 @@ namespace Game
             pendingDefinition = null;
             commandStep.RemoveFromClassList(STEP_HIDDEN_CLASS);
             targetStep.AddToClassList(STEP_HIDDEN_CLASS);
+            formationStep.AddToClassList(STEP_HIDDEN_CLASS);
             targetList.Clear();
         }
 

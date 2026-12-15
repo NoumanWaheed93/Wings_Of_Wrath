@@ -24,6 +24,19 @@
                 </ui:VisualElement>
                 <ui:ScrollView name="target-list" class="cmd-list cmd-target-list" />
             </ui:VisualElement>
+            <ui:VisualElement name="formation-step" class="cmd-step">
+                <ui:VisualElement class="cmd-section-header">
+                    <ui:Label text="Formation" class="cmd-section-title" />
+                    <ui:Button name="btn-formation-cancel" text="Cancel" class="cmd-all-button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="shape-list" class="cmd-command-list" />
+                <ui:VisualElement class="cmd-section-header">
+                    <ui:Label text="Spacing" class="cmd-section-title" />
+                    <ui:Label name="label-spacing" text="-" class="cmd-spacing-value" />
+                </ui:VisualElement>
+                <ui:Slider name="slider-spacing" low-value="5" high-value="60" class="cmd-spacing-slider" />
+                <ui:Button name="btn-formation-apply" text="Apply" class="cmd-command cmd-apply-button" />
+            </ui:VisualElement>
             <ui:Label name="label-status" text="" class="cmd-status" />
         </ui:VisualElement>
     </ui:VisualElement>
