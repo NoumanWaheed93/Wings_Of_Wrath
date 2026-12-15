@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="CommandPanel.uss" />
+    <ui:VisualElement name="cmd-root" class="cmd-root" picking-mode="Ignore">
+        <ui:Button name="btn-open" text="CMD" class="cmd-open-button" />
+        <ui:VisualElement name="panel" class="cmd-panel">
+            <ui:VisualElement class="cmd-header">
+                <ui:Label text="Commands" class="cmd-title" />
+                <ui:Button name="btn-close" text="X" class="cmd-close-button" />
+            </ui:VisualElement>
+            <ui:Label name="label-formation" text="No formation selected" class="cmd-formation" />
+            <ui:VisualElement class="cmd-section-header">
+                <ui:Label text="Aircraft" class="cmd-section-title" />
+                <ui:Button name="btn-all" text="All" class="cmd-all-button" />
+            </ui:VisualElement>
+            <ui:ScrollView name="aircraft-list" class="cmd-list cmd-aircraft-list" />
+            <ui:VisualElement name="command-step" class="cmd-step">
+                <ui:Label text="Command" class="cmd-section-title" />
+                <ui:VisualElement name="command-list" class="cmd-command-list" />
+            </ui:VisualElement>
+            <ui:VisualElement name="target-step" class="cmd-step">
+                <ui:VisualElement class="cmd-section-header">
+                    <ui:Label name="label-target" text="Target" class="cmd-section-title" />
+                    <ui:Button name="btn-cancel" text="Cancel" class="cmd-all-button" />
+                </ui:VisualElement>
+                <ui:ScrollView name="target-list" class="cmd-list cmd-target-list" />
+            </ui:VisualElement>
+            <ui:Label name="label-status" text="" class="cmd-status" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

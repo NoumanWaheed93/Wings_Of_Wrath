@@ -1,0 +1,150 @@
+/* Sizes are in panel units; the PanelSettings reference resolution is 480x270, same as the uGUI canvases. */
+/* Opens beside the navigation panel, so both can be open at once. */
+
+.cmd-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.cmd-open-button {
+    position: absolute;
+    left: 38px;
+    top: 4px;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+}
+
+.cmd-panel {
+    position: absolute;
+    left: 158px;
+    top: 4px;
+    width: 150px;
+    max-height: 250px;
+    padding: 4px;
+    background-color: rgba(20, 24, 30, 0.85);
+    border-radius: 4px;
+}
+
+.cmd-panel--hidden {
+    display: none;
+}
+
+.cmd-header,
+.cmd-section-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cmd-header {
+    height: 20px;
+}
+
+.cmd-title {
+    -unity-font-style: bold;
+    font-size: 10px;
+    color: rgb(255, 255, 255);
+    padding: 0;
+}
+
+.cmd-close-button {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+}
+
+.cmd-formation {
+    font-size: 8px;
+    color: rgb(180, 200, 220);
+    padding: 0;
+    margin: 0 0 2px 0;
+}
+
+.cmd-section-header {
+    height: 16px;
+    margin-top: 2px;
+}
+
+.cmd-section-title {
+    font-size: 8px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    padding: 0;
+    margin: 2px 0 1px 0;
+}
+
+.cmd-all-button {
+    height: 14px;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 7px;
+}
+
+.cmd-list {
+    flex-shrink: 1;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.cmd-aircraft-list {
+    max-height: 70px;
+}
+
+.cmd-target-list {
+    max-height: 90px;
+}
+
+.cmd-step--hidden {
+    display: none;
+}
+
+.cmd-item {
+    height: 16px;
+    margin: 1px 2px;
+    padding: 0 4px;
+    font-size: 8px;
+    -unity-text-align: middle-left;
+}
+
+.cmd-item--selected {
+    background-color: rgb(40, 110, 220);
+    color: rgb(255, 255, 255);
+}
+
+.cmd-empty {
+    font-size: 8px;
+    color: rgb(150, 160, 170);
+    padding: 2px 4px;
+    margin: 0;
+}
+
+.cmd-command-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.cmd-command {
+    height: 18px;
+    margin: 1px;
+    padding: 0 4px;
+    font-size: 8px;
+}
+
+.cmd-command:disabled {
+    opacity: 0.4;
+}
+
+.cmd-status {
+    font-size: 8px;
+    color: rgb(140, 220, 140);
+    padding: 0;
+    margin: 2px 0 0 0;
+    white-space: normal;
+}
