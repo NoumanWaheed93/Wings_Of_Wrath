@@ -39,11 +39,20 @@ namespace Game
             this.selectableEntityManager.OnEntitySelected += SelectableEntityManager_OnEntitySelected;
         }
 
-        public void AddControllableFormation(Formation<AircraftFormationMember> formation)
+        public IReadOnlyDictionary<SelectableEntity, Formation<AircraftFormationMember>> Formations => formations;
+
+        public SelectableEntity AddControllableFormation(Formation<AircraftFormationMember> formation, string name = "formation")
         {
-            SelectableEntity selectableEntity = new SelectableEntity("formation");
-            selectableEntityManager.AddSelectableEntity(selectableEntity);
+            SelectableEntity selectableEntity = new SelectableEntity(name);
+            // Registered before the entity is announced, so listeners of OnSelectableEntityAdded can look the formation up.
             formations[selectableEntity] = formation;
+            selectableEntityManager.AddSelectableEntity(selectableEntity);
+            return selectableEntity;
+        }
+
+        public Formation<AircraftFormationMember> GetFormation(SelectableEntity entity)
+        {
+            return entity != null && formations.TryGetValue(entity, out Formation<AircraftFormationMember> formation) ? formation : null;
         }
 
         public void AddControllableAircraft(IAircraft aircraft, IAircraftController aiController, 
@@ -69,6 +78,12 @@ namespace Game
         private void GiveAircraftControlToPlayer(SelectableEntity formationEntity)
         {
             Debug.Log("GiveAircraftControlToPlayer(SelectableEntity)");
+
+            // A destroyed formation has no leader to hand over, so the player keeps the current aircraft.
+            if (formations[formationEntity].leader == null)
+            {
+                return;
+            }
 
             for (int i = 0; i < controllableAircrafts.Count; i++)
             {

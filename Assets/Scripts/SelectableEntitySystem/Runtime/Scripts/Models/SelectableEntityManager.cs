@@ -18,6 +18,8 @@ namespace SelectableEntitySystem
 
         public IReadOnlyList<SelectableEntity> SelectableEntities => selectableEntities.AsReadOnly();
 
+        public SelectableEntity SelectedEntity => selectedEntity;
+
         public void AddSelectableEntity(SelectableEntity entity)
         {
             Debug.Log($"AddSelectableEntity({entity.Name})");

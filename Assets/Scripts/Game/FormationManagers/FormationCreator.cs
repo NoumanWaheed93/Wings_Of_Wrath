@@ -7,6 +7,7 @@ using AircraftController.AircraftAI;
 using AircraftController;
 using Common;
 using CommandSystem;
+using SelectableEntitySystem;
 
 namespace Game
 {
@@ -47,6 +48,9 @@ namespace Game
         [Space]
         [SerializeField]
         private bool spawnOnStart = true;
+        [Tooltip("Blue team only: the player takes control of this formation as soon as it has spawned.")]
+        [SerializeField]
+        private bool selectOnStart;
 
 
         public event System.Action<int> WaypointReached;
@@ -68,11 +72,13 @@ namespace Game
         private FormationCommandSystem formationCommandSystem;
         private CommandManager commandManager;
         private CommandTargetManager commandTargetManager;
+        private SelectableEntityManager selectableEntityManager;
 
         [Inject]
         private void Init(TeamAircraftFactoryProvider factoryProvider, ControllableAircraftManager controllableAircraftManager, FormationCommandSystem formationCommandSystem,
-            CommandManager commandManager, CommandTargetManager commandTargetManager)
+            CommandManager commandManager, CommandTargetManager commandTargetManager, SelectableEntityManager selectableEntityManager)
         {
+            this.selectableEntityManager = selectableEntityManager;
             this.aircraftPool = factoryProvider.GetPool(team);
             this.controllableAircraftManager = controllableAircraftManager;
             this.formationCommandSystem = formationCommandSystem;
@@ -133,6 +139,10 @@ namespace Game
                     formationCommandSystem.Register(newAircraft.AIController);
                     newAircraft.AIController.SetWaypoints(GetWaypointPositions());
                     TrackAircraft(newAircraft);
+                    if (i == 0)
+                    {
+                        RegisterControllableFormation();
+                    }
                 }
             }
             else
@@ -161,13 +171,30 @@ namespace Game
                     formationCommandSystem.Register(newAircraft.AIController);
                     newAircraft.AIController.SetWaypoints(GetWaypointPositions());
                     TrackAircraft(newAircraft);
+                    if (i == 0)
+                    {
+                        RegisterControllableFormation();
+                    }
                 }
             }
 
-            controllableAircraftManager.AddControllableFormation(currentFormation);
             isSpawning = false;
             TryRaiseDestroyed();
             yield return null;
+        }
+
+        // Done once the leader exists, so the formation can be selected while the rest are still taking off.
+        // Only blue aircraft are registered as controllable, so a red formation has no leader the player could take over.
+        private void RegisterControllableFormation()
+        {
+            if (team != Team.Blue)
+                return;
+
+            SelectableEntity entity = controllableAircraftManager.AddControllableFormation(currentFormation, name);
+            if (selectOnStart)
+            {
+                selectableEntityManager.SelectEntity(entity);
+            }
         }
 
         private Formation<AircraftFormationMember> CreateFormation()

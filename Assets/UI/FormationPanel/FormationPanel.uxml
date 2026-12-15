@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="FormationPanel.uss" />
+    <ui:VisualElement name="form-root" class="form-root" picking-mode="Ignore">
+        <ui:Button name="btn-open" text="FORM" class="form-open-button" />
+        <ui:VisualElement name="panel" class="form-panel">
+            <ui:VisualElement class="form-header">
+                <ui:Label text="Formations" class="form-title" />
+                <ui:Button name="btn-close" text="X" class="form-close-button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="map" class="form-map" picking-mode="Ignore" />
+            <ui:ScrollView name="formation-list" class="form-formation-list" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

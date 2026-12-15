@@ -1,0 +1,105 @@
+/* Sizes are in panel units; the PanelSettings reference resolution is 480x270, same as the uGUI canvases. */
+
+.form-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.form-open-button {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+}
+
+.form-panel {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    width: 160px;
+    max-height: 250px;
+    padding: 4px;
+    background-color: rgba(20, 24, 30, 0.85);
+    border-radius: 4px;
+}
+
+.form-panel--hidden {
+    display: none;
+}
+
+.form-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 20px;
+}
+
+.form-title {
+    -unity-font-style: bold;
+    font-size: 10px;
+    color: rgb(255, 255, 255);
+    padding: 0;
+}
+
+.form-close-button {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+}
+
+.form-map {
+    height: 110px;
+    flex-shrink: 0;
+    margin: 2px 0 4px 0;
+    overflow: hidden;
+    background-color: rgba(10, 30, 20, 0.9);
+    border-width: 1px;
+    border-color: rgba(120, 160, 140, 0.5);
+    border-radius: 2px;
+}
+
+.form-map-icon {
+    position: absolute;
+    width: 4px;
+    height: 8px;
+    /* Centres the icon on its aircraft's position; rotation turns it about that centre. */
+    translate: -50% -50%;
+    -unity-background-image-tint-color: rgba(90, 150, 255, 0.6);
+}
+
+.form-map-icon--selected {
+    width: 6px;
+    height: 12px;
+    -unity-background-image-tint-color: rgb(255, 220, 60);
+}
+
+.form-formation-list {
+    flex-shrink: 1;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.form-formation {
+    height: 18px;
+    margin: 1px 2px;
+    padding: 0 4px;
+    font-size: 9px;
+    -unity-text-align: middle-left;
+}
+
+.form-formation--selected {
+    background-color: rgb(40, 110, 220);
+    color: rgb(255, 255, 255);
+}
+
+.form-formation:disabled {
+    opacity: 0.4;
+}
